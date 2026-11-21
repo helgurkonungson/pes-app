@@ -8,7 +8,7 @@ export default {
       "Диктовка (за бажанням): мовлення в текст перетворює служба розпізнавання мовлення телефона (зазвичай Google); застосунок отримує лише текст і не зберігає звук. Фото сторінок розпізнаються на телефоні й не зберігаються.",
       "Для Pro ми бачимо лише випадковий анонімний ідентифікатор, статус передплати й денні лічильники. Покупки перевіряє RevenueCat; дані картки ми не бачимо.",
       "Звіти зберігаються до 12 місяців, дані Pro — до 90 днів. IP-адреси не зберігаються.",
-      "Ви можете будь-коли видалити все в Налаштуваннях, а нас попросити надати чи видалити наші дані: privacy@chompbook.online.",
+      "Ви можете будь-коли видалити все в Налаштуваннях, а нас попросити надати чи видалити наші дані: support@garageclubgames.ru.",
       "Застосунок розрахований на користувачів від 13 років.",
     ],
     terms: [
@@ -19,7 +19,7 @@ export default {
       "Діє право Республіки Вірменія, але обов'язковий захист споживачів вашої країни зберігається.",
     ],
     support: [
-      "Пишіть на support@chompbook.online будь-якою мовою застосунку — відповідаємо зазвичай за два робочі дні.",
+      "Пишіть на support@garageclubgames.ru будь-якою мовою застосунку — відповідаємо зазвичай за два робочі дні.",
       "Скарга на урок — прапорець на екрані уроку; технічні подробиці — Налаштування → Журнал помилок.",
       "Скасування Pro: Google Play → Платежі й передплати, або на iPhone — Налаштування → ваше ім'я → Передплати.",
       "Новий телефон: Експорт резервної копії → Відновлення з резервної копії; Pro — «Відновити покупки».",
@@ -27,7 +27,7 @@ export default {
     "delete-data": [
       "На телефоні: Налаштування → Видалити всі дані, або видаліть застосунок.",
       "Експортовані вами резервні копії видаліть самі у файловому менеджері.",
-      "Наші дані (звіти, дані Pro) видаляються автоматично через 12 місяців / 90 днів; раніше — за листом на privacy@chompbook.online з номером замовлення.",
+      "Наші дані (звіти, дані Pro) видаляються автоматично через 12 місяців / 90 днів; раніше — за листом на support@garageclubgames.ru з номером замовлення.",
       "Видалення застосунку не скасовує передплату.",
     ],
   },
@@ -38,7 +38,7 @@ export default {
       "Дыктоўка (па жаданні): маўленне ў тэкст ператварае служба распазнавання маўлення тэлефона (звычайна Google); праграма атрымлівае толькі тэкст і не захоўвае гук. Фота старонак распазнаюцца на тэлефоне і не захоўваюцца.",
       "Для Pro мы бачым толькі выпадковы ананімны ідэнтыфікатар, статус падпіскі і дзённыя лічыльнікі. Пакупкі правярае RevenueCat; даныя карткі мы не бачым.",
       "Справаздачы захоўваюцца да 12 месяцаў, даныя Pro — да 90 дзён. IP-адрасы не захоўваюцца.",
-      "Вы можаце ў любы момант выдаліць усё ў Наладах, а нас папрасіць даць ці выдаліць нашы даныя: privacy@chompbook.online.",
+      "Вы можаце ў любы момант выдаліць усё ў Наладах, а нас папрасіць даць ці выдаліць нашы даныя: support@garageclubgames.ru.",
       "Праграма разлічана на карыстальнікаў ад 13 гадоў.",
     ],
     terms: [
@@ -49,7 +49,7 @@ export default {
       "Дзейнічае права Рэспублікі Арменія, але абавязковая абарона спажыўцоў вашай краіны захоўваецца.",
     ],
     support: [
-      "Пішыце на support@chompbook.online на любой мове праграмы — адказваем звычайна за два працоўныя дні.",
+      "Пішыце на support@garageclubgames.ru на любой мове праграмы — адказваем звычайна за два працоўныя дні.",
       "Скарга на ўрок — сцяжок на экране ўрока; тэхнічныя падрабязнасці — Налады → Журнал памылак.",
       "Адмена Pro: Google Play → Плацяжы і падпіскі, або на iPhone — Налады → ваша імя → Падпіскі.",
       "Новы тэлефон: Экспарт рэзервовай копіі → Аднаўленне з рэзервовай копіі; Pro — «Аднавіць пакупкі».",
@@ -57,7 +57,7 @@ export default {
     "delete-data": [
       "На тэлефоне: Налады → Выдаліць усе даныя, або выдаліце праграму.",
       "Экспартаваныя вамі рэзервовыя копіі выдаліце самі ў файлавым менеджары.",
-      "Нашы даныя (справаздачы, даныя Pro) выдаляюцца аўтаматычна праз 12 месяцаў / 90 дзён; раней — па лісце на privacy@chompbook.online з нумарам заказа.",
+      "Нашы даныя (справаздачы, даныя Pro) выдаляюцца аўтаматычна праз 12 месяцаў / 90 дзён; раней — па лісце на support@garageclubgames.ru з нумарам заказа.",
       "Выдаленне праграмы не адмяняе падпіску.",
     ],
   },
@@ -68,7 +68,7 @@ export default {
       "Dictado (opcional): el servicio de reconocimiento de voz del teléfono (normalmente el de Google) convierte tu voz en texto; la app recibe solo el texto y no guarda audio. Las fotos de páginas se leen en el teléfono y no se guardan.",
       "Para Pro solo vemos un ID anónimo aleatorio, el estado de la suscripción y contadores diarios. RevenueCat confirma las compras; nunca vemos los datos de tu tarjeta.",
       "Los reportes se guardan hasta 12 meses y los datos de Pro hasta 90 días. No guardamos direcciones IP.",
-      "Puedes borrarlo todo en Ajustes y pedirnos acceso o eliminación de nuestros datos: privacy@chompbook.online.",
+      "Puedes borrarlo todo en Ajustes y pedirnos acceso o eliminación de nuestros datos: support@garageclubgames.ru.",
       "La app está pensada para mayores de 13 años.",
     ],
     terms: [
@@ -79,7 +79,7 @@ export default {
       "Se aplica la ley de la República de Armenia, sin perder la protección obligatoria de consumidores de tu país.",
     ],
     support: [
-      "Escribe a support@chompbook.online en cualquier idioma de la app; solemos responder en dos días laborables.",
+      "Escribe a support@garageclubgames.ru en cualquier idioma de la app; solemos responder en dos días laborables.",
       "Reporta una lección con la bandera de la pantalla; envía detalles técnicos desde Ajustes → Registro de errores.",
       "Cancelar Pro: Google Play → Pagos y suscripciones, o en iPhone Ajustes → tu nombre → Suscripciones.",
       "Teléfono nuevo: Exportar copia → Restaurar desde copia; para Pro, «Restaurar compras».",
@@ -87,7 +87,7 @@ export default {
     "delete-data": [
       "En el teléfono: Ajustes → Borrar todos los datos, o desinstala la app.",
       "Borra tú mismo las copias de seguridad que hayas exportado.",
-      "Nuestros datos (reportes, datos de Pro) se borran solos a los 12 meses / 90 días; antes, escribiendo a privacy@chompbook.online con tu número de pedido.",
+      "Nuestros datos (reportes, datos de Pro) se borran solos a los 12 meses / 90 días; antes, escribiendo a support@garageclubgames.ru con tu número de pedido.",
       "Desinstalar la app no cancela la suscripción.",
     ],
   },
@@ -98,7 +98,7 @@ export default {
       "Diktieren (optional): Der Spracherkennungsdienst deines Handys (meist der von Google) wandelt Sprache in Text um; die App erhält nur den Text und speichert keinen Ton. Fotos von Seiten werden auf dem Handy gelesen und nicht gespeichert.",
       "Für Pro sehen wir nur eine zufällige anonyme ID, den Abostatus und Tageszähler. RevenueCat bestätigt Käufe; deine Kartendaten sehen wir nie.",
       "Meldungen werden bis zu 12 Monate, Pro-Daten bis zu 90 Tage gespeichert. IP-Adressen speichern wir nicht.",
-      "Du kannst jederzeit alles in den Einstellungen löschen und Auskunft oder Löschung unserer Daten verlangen: privacy@chompbook.online. Rechtsgrundlagen: Art. 6 Abs. 1 lit. b und f DSGVO.",
+      "Du kannst jederzeit alles in den Einstellungen löschen und Auskunft oder Löschung unserer Daten verlangen: support@garageclubgames.ru. Rechtsgrundlagen: Art. 6 Abs. 1 lit. b und f DSGVO.",
       "Die App ist für Nutzer ab 13 Jahren gedacht.",
     ],
     terms: [
@@ -109,7 +109,7 @@ export default {
       "Es gilt armenisches Recht; zwingender Verbraucherschutz deines Landes bleibt bestehen.",
     ],
     support: [
-      "Schreib an support@chompbook.online in einer der App-Sprachen – meist antworten wir innerhalb von zwei Werktagen.",
+      "Schreib an support@garageclubgames.ru in einer der App-Sprachen – meist antworten wir innerhalb von zwei Werktagen.",
       "Lektion melden: Flagge auf dem Lektionsbildschirm; technische Details: Einstellungen → Fehlerprotokoll.",
       "Pro kündigen: Google Play → Zahlungen und Abos, oder am iPhone Einstellungen → dein Name → Abonnements.",
       "Neues Handy: Backup exportieren → Aus Backup wiederherstellen; Pro: „Käufe wiederherstellen“.",
@@ -117,7 +117,7 @@ export default {
     "delete-data": [
       "Auf dem Handy: Einstellungen → Alle Daten löschen, oder die App deinstallieren.",
       "Selbst exportierte Backups löschst du im Dateimanager.",
-      "Unsere Daten (Meldungen, Pro-Daten) werden nach 12 Monaten / 90 Tagen automatisch gelöscht; früher per Mail an privacy@chompbook.online mit Bestellnummer.",
+      "Unsere Daten (Meldungen, Pro-Daten) werden nach 12 Monaten / 90 Tagen automatisch gelöscht; früher per Mail an support@garageclubgames.ru mit Bestellnummer.",
       "Das Löschen der App kündigt kein Abo.",
     ],
   },
@@ -128,7 +128,7 @@ export default {
       "Dictée (facultative) : le service de reconnaissance vocale du téléphone (en général celui de Google) transforme ta voix en texte ; l'appli ne reçoit que le texte et ne garde aucun son. Les photos de pages sont lues sur le téléphone et ne sont pas conservées.",
       "Pour Pro, nous ne voyons qu'un identifiant anonyme aléatoire, l'état de l'abonnement et des compteurs quotidiens. RevenueCat confirme les achats ; nous ne voyons jamais ta carte.",
       "Les signalements sont conservés jusqu'à 12 mois, les données Pro jusqu'à 90 jours. Les adresses IP ne sont pas conservées.",
-      "Tu peux tout effacer dans les Réglages et nous demander l'accès ou la suppression de nos données : privacy@chompbook.online. Bases légales : art. 6(1)(b) et (f) du RGPD.",
+      "Tu peux tout effacer dans les Réglages et nous demander l'accès ou la suppression de nos données : support@garageclubgames.ru. Bases légales : art. 6(1)(b) et (f) du RGPD.",
       "L'appli s'adresse aux utilisateurs de 13 ans et plus.",
     ],
     terms: [
@@ -139,7 +139,7 @@ export default {
       "Le droit arménien s'applique, sans priver le consommateur de la protection impérative de son pays.",
     ],
     support: [
-      "Écris à support@chompbook.online dans une des langues de l'appli ; nous répondons en général sous deux jours ouvrés.",
+      "Écris à support@garageclubgames.ru dans une des langues de l'appli ; nous répondons en général sous deux jours ouvrés.",
       "Signaler une leçon : drapeau sur l'écran de leçon ; détails techniques : Réglages → Journal d'erreurs.",
       "Résilier Pro : Google Play → Paiements et abonnements, ou sur iPhone Réglages → ton nom → Abonnements.",
       "Nouveau téléphone : Exporter une sauvegarde → Restaurer depuis une sauvegarde ; pour Pro, « Restaurer les achats ».",
@@ -147,7 +147,7 @@ export default {
     "delete-data": [
       "Sur le téléphone : Réglages → Effacer toutes les données, ou désinstalle l'appli.",
       "Efface toi-même les sauvegardes que tu as exportées.",
-      "Nos données (signalements, données Pro) sont effacées automatiquement après 12 mois / 90 jours ; plus tôt sur demande à privacy@chompbook.online avec ton numéro de commande.",
+      "Nos données (signalements, données Pro) sont effacées automatiquement après 12 mois / 90 jours ; plus tôt sur demande à support@garageclubgames.ru avec ton numéro de commande.",
       "Désinstaller l'appli ne résilie pas l'abonnement.",
     ],
   },
@@ -158,7 +158,7 @@ export default {
       "语音输入（可选）：由手机自带的语音识别服务（通常是 Google）把语音转成文字；应用只收到文字，不保存录音。页面照片在手机上识别，不会保存。",
       "对于 Pro，我们只看到一个随机的匿名 ID、订阅状态和每日计数。购买由 RevenueCat 确认；我们看不到你的银行卡信息。",
       "举报和错误报告最多保存 12 个月，Pro 数据最多 90 天。我们不保存 IP 地址。",
-      "你可以随时在设置中删除全部数据，也可以要求我们提供或删除我们持有的数据：privacy@chompbook.online。",
+      "你可以随时在设置中删除全部数据，也可以要求我们提供或删除我们持有的数据：support@garageclubgames.ru。",
       "本应用面向 13 岁及以上用户。",
     ],
     terms: [
@@ -169,7 +169,7 @@ export default {
       "适用亚美尼亚共和国法律，但你所在国家的强制性消费者保护不受影响。",
     ],
     support: [
-      "请用应用支持的任一语言写信至 support@chompbook.online，我们通常在两个工作日内回复。",
+      "请用应用支持的任一语言写信至 support@garageclubgames.ru，我们通常在两个工作日内回复。",
       "举报课程：点击课程页面上的旗帜；技术细节：设置 → 错误日志。",
       "取消 Pro：Google Play → 付款和订阅；iPhone：设置 → 你的名字 → 订阅。",
       "换新手机：导出备份 → 从备份恢复；Pro 请点“恢复购买”。",
@@ -177,7 +177,7 @@ export default {
     "delete-data": [
       "在手机上：设置 → 删除所有数据，或卸载应用。",
       "你自己导出的备份文件请在文件管理器中删除。",
-      "我们持有的数据（报告、Pro 数据）会在 12 个月 / 90 天后自动删除；如需提前删除，请附订单号写信至 privacy@chompbook.online。",
+      "我们持有的数据（报告、Pro 数据）会在 12 个月 / 90 天后自动删除；如需提前删除，请附订单号写信至 support@garageclubgames.ru。",
       "卸载应用不会取消订阅。",
     ],
   },
@@ -188,7 +188,7 @@ export default {
       "बोलकर लिखना (वैकल्पिक): फ़ोन की आवाज़ पहचानने वाली सेवा (आमतौर पर Google की) आवाज़ को पाठ में बदलती है; ऐप को सिर्फ़ पाठ मिलता है और वह कोई ऑडियो नहीं रखता। पन्नों की फ़ोटो फ़ोन पर पढ़ी जाती हैं और रखी नहीं जातीं।",
       "Pro के लिए हम सिर्फ़ एक रैंडम अनाम ID, सब्सक्रिप्शन की स्थिति और रोज़ के काउंटर देखते हैं। ख़रीदारी RevenueCat पुष्टि करता है; आपके कार्ड की जानकारी हम कभी नहीं देखते।",
       "रिपोर्ट 12 महीने तक और Pro डेटा 90 दिन तक रखा जाता है। IP पते सेव नहीं होते।",
-      "आप सेटिंग्स में कभी भी सब कुछ मिटा सकते हैं और हमसे हमारा डेटा देखने या मिटाने को कह सकते हैं: privacy@chompbook.online।",
+      "आप सेटिंग्स में कभी भी सब कुछ मिटा सकते हैं और हमसे हमारा डेटा देखने या मिटाने को कह सकते हैं: support@garageclubgames.ru।",
       "ऐप 13 वर्ष और उससे अधिक उम्र के उपयोगकर्ताओं के लिए है।",
     ],
     terms: [
@@ -199,7 +199,7 @@ export default {
       "आर्मेनिया गणराज्य का क़ानून लागू है, पर आपके देश का अनिवार्य उपभोक्ता संरक्षण बना रहता है।",
     ],
     support: [
-      "ऐप की किसी भी भाषा में support@chompbook.online पर लिखें — आम तौर पर दो कार्यदिवसों में जवाब देते हैं।",
+      "ऐप की किसी भी भाषा में support@garageclubgames.ru पर लिखें — आम तौर पर दो कार्यदिवसों में जवाब देते हैं।",
       "पाठ की शिकायत: पाठ स्क्रीन पर झंडा; तकनीकी विवरण: सेटिंग्स → एरर लॉग।",
       "Pro रद्द करें: Google Play → भुगतान और सदस्यताएँ, या iPhone पर सेटिंग्स → आपका नाम → सदस्यताएँ।",
       "नया फ़ोन: बैकअप एक्सपोर्ट करें → बैकअप से रीस्टोर करें; Pro के लिए “ख़रीदारी बहाल करें”।",
@@ -207,7 +207,7 @@ export default {
     "delete-data": [
       "फ़ोन पर: सेटिंग्स → सारा डेटा मिटाएँ, या ऐप अनइंस्टॉल करें।",
       "आपके एक्सपोर्ट किए बैकअप फ़ाइल मैनेजर में ख़ुद मिटाएँ।",
-      "हमारे पास का डेटा (रिपोर्ट, Pro डेटा) 12 महीने / 90 दिन बाद अपने-आप मिट जाता है; पहले मिटवाने के लिए ऑर्डर नंबर के साथ privacy@chompbook.online पर लिखें।",
+      "हमारे पास का डेटा (रिपोर्ट, Pro डेटा) 12 महीने / 90 दिन बाद अपने-आप मिट जाता है; पहले मिटवाने के लिए ऑर्डर नंबर के साथ support@garageclubgames.ru पर लिखें।",
       "ऐप हटाने से सब्सक्रिप्शन रद्द नहीं होता।",
     ],
   },
@@ -218,7 +218,7 @@ export default {
       "Диктовка (қалау бойынша): дауысты мәтінге телефонның сөйлеуді тану қызметі (әдетте Google) айналдырады; қосымша тек мәтінді алады және аудионы сақтамайды. Беттердің фотосы телефонда оқылады және сақталмайды.",
       "Pro үшін біз тек кездейсоқ анонимді идентификаторды, жазылым мәртебесін және күндізгі санауыштарды көреміз. Сатып алуларды RevenueCat растайды; карта деректерін біз ешқашан көрмейміз.",
       "Есептер 12 айға дейін, Pro деректері 90 күнге дейін сақталады. IP-мекенжайлар сақталмайды.",
-      "Бәрін кез келген уақытта Баптаулардан жоя аласыз, ал бізден өз деректеріңізге қолжетімділік немесе оларды жоюды сұрай аласыз: privacy@chompbook.online.",
+      "Бәрін кез келген уақытта Баптаулардан жоя аласыз, ал бізден өз деректеріңізге қолжетімділік немесе оларды жоюды сұрай аласыз: support@garageclubgames.ru.",
       "Қосымша 13 жастан асқан пайдаланушыларға арналған.",
     ],
     terms: [
@@ -229,7 +229,7 @@ export default {
       "Армения Республикасының құқығы қолданылады, бірақ еліңіздегі тұтынушыларды қорғаудың міндетті нормалары сақталады.",
     ],
     support: [
-      "support@chompbook.online мекенжайына қосымшаның кез келген тілінде жазыңыз — әдетте екі жұмыс күні ішінде жауап береміз.",
+      "support@garageclubgames.ru мекенжайына қосымшаның кез келген тілінде жазыңыз — әдетте екі жұмыс күні ішінде жауап береміз.",
       "Сабаққа шағым — сабақ экранындағы жалаушаны басыңыз; техникалық мәліметтер — Баптаулар → Қателер журналы.",
       "Pro-дан бас тарту: Google Play → Төлемдер мен жазылымдар немесе iPhone-да Баптаулар → атыңыз → Жазылымдар.",
       "Жаңа телефон: Сақтық көшірмені экспорттау → Сақтық көшірмеден қалпына келтіру; Pro үшін — «Сатып алуларды қалпына келтіру».",
@@ -237,7 +237,7 @@ export default {
     "delete-data": [
       "Телефонда: Баптаулар → Барлық деректерді жою немесе қосымшаны жойыңыз.",
       "Өзіңіз экспорттаған сақтық көшірмелерді файл менеджерінен өзіңіз жойыңыз.",
-      "Біздегі деректер (есептер, Pro деректері) 12 ай / 90 күннен кейін өздігінен жойылады; ертерек — тапсырыс нөмірімен privacy@chompbook.online мекенжайына жазсаңыз.",
+      "Біздегі деректер (есептер, Pro деректері) 12 ай / 90 күннен кейін өздігінен жойылады; ертерек — тапсырыс нөмірімен support@garageclubgames.ru мекенжайына жазсаңыз.",
       "Қосымшаны жою жазылымнан бас тартуды білдірмейді.",
     ],
   },
@@ -248,7 +248,7 @@ export default {
       "Dikte (isteğe bağlı): sesinizi metne telefonun konuşma tanıma servisi (genellikle Google) çevirir; uygulama yalnızca metni alır ve ses kaydı tutmaz. Sayfa fotoğrafları telefonda okunur ve saklanmaz.",
       "Pro için yalnızca rastgele anonim bir kimlik, abonelik durumu ve günlük sayaçları görürüz. Satın alımları RevenueCat doğrular; kart bilgilerinizi hiçbir zaman görmeyiz.",
       "Raporlar en fazla 12 ay, Pro verileri en fazla 90 gün saklanır. IP adresleri saklanmaz.",
-      "Ayarlar'dan her şeyi istediğiniz zaman silebilir, bizden verilerinize erişim veya verilerinizin silinmesini isteyebilirsiniz: privacy@chompbook.online.",
+      "Ayarlar'dan her şeyi istediğiniz zaman silebilir, bizden verilerinize erişim veya verilerinizin silinmesini isteyebilirsiniz: support@garageclubgames.ru.",
       "Uygulama 13 yaş ve üzeri kullanıcılar için tasarlanmıştır.",
     ],
     terms: [
@@ -259,7 +259,7 @@ export default {
       "Ermenistan Cumhuriyeti hukuku uygulanır; ancak ülkenizdeki zorunlu tüketici koruması saklıdır.",
     ],
     support: [
-      "support@chompbook.online adresine uygulamanın herhangi bir dilinde yazın — genellikle iki iş günü içinde yanıtlarız.",
+      "support@garageclubgames.ru adresine uygulamanın herhangi bir dilinde yazın — genellikle iki iş günü içinde yanıtlarız.",
       "Ders şikâyeti için ders ekranındaki bayrağı kullanın; teknik ayrıntılar için Ayarlar → Hata günlüğü.",
       "Pro'yu iptal etmek: Google Play → Ödemeler ve abonelikler veya iPhone'da Ayarlar → adınız → Abonelikler.",
       "Yeni telefon: Yedeği dışa aktar → Yedekten geri yükle; Pro için «Satın alımları geri yükle».",
@@ -267,7 +267,7 @@ export default {
     "delete-data": [
       "Telefonda: Ayarlar → Tüm verileri sil veya uygulamayı kaldırın.",
       "Dışa aktardığınız yedekleri dosya yöneticisinden kendiniz silin.",
-      "Bizdeki veriler (raporlar, Pro verileri) 12 ay / 90 gün sonra otomatik silinir; daha erken silmek için sipariş numaranızla privacy@chompbook.online adresine yazın.",
+      "Bizdeki veriler (raporlar, Pro verileri) 12 ay / 90 gün sonra otomatik silinir; daha erken silmek için sipariş numaranızla support@garageclubgames.ru adresine yazın.",
       "Uygulamayı kaldırmak aboneliği iptal etmez.",
     ],
   },
