@@ -141,7 +141,17 @@ export function createMessage(params: CreateParams, signal?: AbortSignal): Promi
   return request<MessageResponse>("/messages", { method: "POST", body: JSON.stringify(params), signal });
 }
 
-type StructuredOpts = { model: string; system: string; prompt: string; tool: ToolDef; maxTokens: number; signal?: AbortSignal; onUsage?: (u: TokenUsage) => void };
+type StructuredOpts = {
+  model: string;
+  system: string;
+  prompt: string;
+  tool: ToolDef;
+  maxTokens: number;
+  signal?: AbortSignal;
+  onUsage?: (u: TokenUsage) => void;
+  /** The first answer was cut off: ask for less thinking too (2.1.1). */
+  afterCut?: boolean;
+};
 
 /**
  * Forces a single tool call and returns its input — our way of getting reliable JSON.
@@ -154,7 +164,7 @@ export async function structured<T>(opts: StructuredOpts): Promise<T> {
   } catch (e) {
     const more = retryBudget(opts.maxTokens);
     if (!(e instanceof AiError) || !e.truncated || more <= opts.maxTokens) throw e;
-    return structuredOnce<T>({ ...opts, maxTokens: more });
+    return structuredOnce<T>({ ...opts, maxTokens: more, afterCut: true });
   }
 }
 

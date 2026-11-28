@@ -97,6 +97,8 @@ export const hi: Dict = {
   "bg.readyTitle": "आपका पाठ तैयार है",
   "bg.readyTestTitle": "आपका स्तर परीक्षण तैयार है",
   "bg.readyBody": "{name}: शुरू करने के लिए टैप करें।",
+  "bg.failedTitle": "पाठ तैयार नहीं हो सका",
+  "bg.failedBody": "{name}: फिर से कोशिश करने के लिए टैप करें।",
   "bg.notifyMe": "तैयार होने पर सूचित करें",
   "session.leaveHint": "आप ऐप छोड़ सकते हैं: पाठ तैयार होता रहेगा और तैयार होने पर सूचना आएगी।",
   "reminder.ask": "हर दिन 19:00 बजे पढ़ाई की याद दिलाएँ?",

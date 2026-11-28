@@ -97,6 +97,8 @@ export const de: Dict = {
   "bg.readyTitle": "Deine Lektion ist fertig",
   "bg.readyTestTitle": "Dein Einstufungstest ist fertig",
   "bg.readyBody": "{name}: Tippe, um zu starten.",
+  "bg.failedTitle": "Die Lektion konnte nicht vorbereitet werden",
+  "bg.failedBody": "{name}: Tippe, um es erneut zu versuchen.",
   "bg.notifyMe": "Benachrichtigen, wenn fertig",
   "session.leaveHint": "Du kannst die App verlassen: Die Lektion wird weiter vorbereitet, und eine Benachrichtigung sagt dir, wenn sie fertig ist.",
   "reminder.ask": "Jeden Tag um 19:00 ans Lernen erinnern?",

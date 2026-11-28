@@ -23,6 +23,8 @@ vi.mock("../ai/key", () => ({
 
 const tutor = vi.hoisted(() => ({ generateLesson: vi.fn(), generatePlacement: vi.fn(), gradeAnswer: vi.fn() }));
 vi.mock("../ai/tutor", () => tutor);
+const bg = vi.hoisted(() => ({ holdBackgroundWork: vi.fn(() => () => undefined), notifyLessonReady: vi.fn(async () => undefined) }));
+vi.mock("../native/background", () => bg);
 
 import { AiError } from "../ai/client";
 import { buildCourseLesson } from "../core/course";
@@ -35,7 +37,7 @@ import { importCourse } from "./courses";
 import { db, DB_VERSION, getProfile, PesDb, updateProfile } from "./db";
 import { addSource, buyStreakFreeze, completeSession, createSkillset, deleteSkillset, doneCourseLessonIds, exportBackup, importBackup, setRestDays, settleStreakNow, reopenPlacement, skipPlacement, wipeAll } from "./repo";
 import { clearSnapshots, readSnapshot, restoreIfEmpty, setSnapshotStore, SNAPSHOT, SNAPSHOT_PREV, type SnapshotStore, writeSnapshot } from "./safety";
-import { CourseFinishedError, prepareAhead, prepareSession, restartReading, usableDraft } from "./sessionService";
+import { CourseFinishedError, prepareAhead, prepareSession, restartReading, usableDraft, watchPreparation } from "./sessionService";
 
 const fixture = (name: string) => readFileSync(new URL(`../../tests/fixtures/${name}`, import.meta.url), "utf8");
 
@@ -333,6 +335,33 @@ describe("AI lessons and fallback", () => {
     const t = await newSkillset(true, true);
     await prepareAhead(t.id, 15);
     expect(tutor.generateLesson).not.toHaveBeenCalled();
+  });
+
+  it("tells the learner who left the loading screen that the lesson is ready — or that it failed (2.1.1)", async () => {
+    bg.notifyLessonReady.mockClear();
+    tutor.generateLesson.mockResolvedValue({ lesson: aiLesson() });
+    const s = await newSkillset(true);
+    // somebody is watching: no notification
+    const unwatch = watchPreparation(s.id);
+    await prepareSession(s.id, 15, { notify: true });
+    await vi.waitFor(() => expect(tutor.generateLesson).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 20));
+    expect(bg.notifyLessonReady).not.toHaveBeenCalled();
+    unwatch();
+    // nobody is: a failure is told too
+    const t2 = await newSkillset(true);
+    tutor.generateLesson.mockRejectedValue(new AiError("The AI answered in an unexpected format. Try again.", "bad-response"));
+    await expect(prepareSession(t2.id, 15, { notify: true })).rejects.toThrow();
+    await vi.waitFor(() => expect(bg.notifyLessonReady).toHaveBeenCalledWith(expect.objectContaining({ skillsetId: t2.id, failed: true })));
+    // a lesson stopped by the learner is not
+    bg.notifyLessonReady.mockClear();
+    const ctrl = new AbortController();
+    const u = await newSkillset(true);
+    const p = prepareSession(u.id, 15, { notify: true, signal: ctrl.signal });
+    ctrl.abort();
+    await p.catch(() => undefined);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(bg.notifyLessonReady).not.toHaveBeenCalled();
   });
 
   it("out of credits → remembers it and continues offline without asking AI again", async () => {

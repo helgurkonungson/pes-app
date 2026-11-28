@@ -65,6 +65,8 @@ export async function scheduleReminders(): Promise<void> {
         body: r.kind === "streak" ? t("notif.streakBody") : r.due > 0 ? t("notif.bodyDue", { n: r.due }) : t("notif.body"),
         schedule: { at: r.at, allowWhileIdle: false },
         smallIcon: "ic_stat_notify",
+        // never an exact alarm: that makes the plugin open the "Alarms & reminders" settings (2.1.1)
+        isExactNotification: false,
       })),
     });
   } catch {

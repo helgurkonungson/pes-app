@@ -97,6 +97,8 @@ export const fr: Dict = {
   "bg.readyTitle": "Ta leçon est prête",
   "bg.readyTestTitle": "Ton test de niveau est prêt",
   "bg.readyBody": "{name} : touche pour commencer.",
+  "bg.failedTitle": "Impossible de préparer la leçon",
+  "bg.failedBody": "{name} : touche pour réessayer.",
   "bg.notifyMe": "Me prévenir quand c'est prêt",
   "session.leaveHint": "Tu peux quitter l'appli : la leçon continue d'être préparée et une notification te préviendra quand elle sera prête.",
   "reminder.ask": "Vous rappeler d'étudier chaque jour à 19 h ?",
