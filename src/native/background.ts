@@ -5,15 +5,19 @@
  *   without it the app is frozen seconds after the learner switches away.
  * - When the lesson is ready and nobody is looking at the loading screen, a local
  *   notification says so; tapping it opens the lesson.
+ * - 2.1.2: a preparation that failed is retried by itself; "Trying again" and the ongoing
+ *   notification both have a Stop button.
  * Best effort everywhere: a lesson that stopped half-way continues from its saved steps.
  */
-import { Capacitor, registerPlugin } from "@capacitor/core";
+import { Capacitor, type PluginListenerHandle, registerPlugin } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { t } from "../i18n";
 
 interface LessonWorkPlugin {
-  start(o: { title: string; text: string; channelName: string }): Promise<void>;
+  start(o: { title: string; text: string; channelName: string; stopLabel: string }): Promise<void>;
   stop(): Promise<void>;
+  /** "Stop" on the ongoing notification. */
+  addListener(event: "stop", f: () => void): Promise<PluginListenerHandle>;
 }
 
 const LessonWork = registerPlugin<LessonWorkPlugin>("LessonWork");
@@ -25,7 +29,7 @@ export function holdBackgroundWork(): () => void {
   holders++;
   // every new piece of work (re)starts it: that also restarts the service's give-up timer
   if (Capacitor.getPlatform() === "android") {
-    LessonWork.start({ title: t("bg.title"), text: t("bg.text"), channelName: t("bg.channel") }).catch(() => undefined);
+    LessonWork.start({ title: t("bg.title"), text: t("bg.text"), channelName: t("bg.channel"), stopLabel: t("bg.stop") }).catch(() => undefined);
   }
   let released = false;
   return () => {
@@ -85,20 +89,61 @@ export async function notifyLessonReady(o: { skillsetId: string; minutes: number
   }
 }
 
+/** Buttons of "Trying again": Stop. */
+const RETRY_ACTIONS = "lesson-retry";
+let actionsReady: Promise<void> | null = null;
+function registerActions(): Promise<void> {
+  actionsReady ??= LocalNotifications.registerActionTypes({ types: [{ id: RETRY_ACTIONS, actions: [{ id: "stop", title: t("bg.stop") }] }] }).catch(() => undefined);
+  return actionsReady;
+}
+
+/** "Couldn't prepare the lesson yet, trying again" (2.1.2), in the same slot as "ready"; a tap opens it, Stop stops. */
+export async function notifyLessonRetrying(o: { skillsetId: string; minutes: number; name: string; attempt: number }): Promise<void> {
+  if (!(await canNotify())) return;
+  try {
+    await registerActions();
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: READY_ID,
+          title: t("bg.retryTitle"),
+          body: t("bg.retryBody", { name: o.name, n: o.attempt }),
+          smallIcon: "ic_stat_notify",
+          isExactNotification: false,
+          actionTypeId: RETRY_ACTIONS,
+          extra: { kind: "lesson-ready", skillsetId: o.skillsetId, minutes: o.minutes },
+        },
+      ],
+    });
+  } catch {
+    /* best effort */
+  }
+}
+
 /** Removes "your lesson is ready" once the learner is back on the lesson. */
 export function clearLessonReady(): void {
   if (!Capacitor.isNativePlatform()) return;
   LocalNotifications.cancel({ notifications: [{ id: READY_ID }] }).catch(() => undefined);
 }
 
-/** Calls `open` when the learner taps "your lesson is ready". */
-export function onLessonReadyTap(open: (skillsetId: string, minutes: number) => void): () => void {
+/**
+ * Calls `open` when the learner taps "your lesson is ready" (or "trying again"), and `stop` on
+ * Stop — in "trying again" (that skillset) or in the ongoing notification (everything).
+ */
+export function onLessonNotifications(open: (skillsetId: string, minutes: number) => void, stop: (skillsetId?: string) => void): () => void {
   if (!Capacitor.isNativePlatform()) return () => undefined;
-  const h = LocalNotifications.addListener("localNotificationActionPerformed", (a) => {
-    const x = a.notification.extra as { kind?: string; skillsetId?: string; minutes?: number } | undefined;
-    if (x?.kind === "lesson-ready" && x.skillsetId) open(x.skillsetId, Number(x.minutes) || 10);
-  });
+  const hs = [
+    LocalNotifications.addListener("localNotificationActionPerformed", (a) => {
+      const x = a.notification.extra as { kind?: string; skillsetId?: string; minutes?: number } | undefined;
+      if (x?.kind !== "lesson-ready" || !x.skillsetId) return;
+      if (a.actionId === "stop") {
+        stop(x.skillsetId);
+        clearLessonReady();
+      } else open(x.skillsetId, Number(x.minutes) || 10);
+    }),
+    LessonWork.addListener("stop", () => stop()),
+  ];
   return () => {
-    void h.then((l) => l.remove()).catch(() => undefined);
+    for (const h of hs) void h.then((l) => l.remove()).catch(() => undefined);
   };
 }

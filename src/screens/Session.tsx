@@ -18,7 +18,7 @@ import { db, getProfile } from "../data/db";
 import { useProfile } from "../data/hooks";
 import { completeSession, skipPlacement } from "../data/repo";
 import { writeSnapshot } from "../data/safety";
-import { continueWriting, CourseFinishedError, isWriting, prefetchNext, prepareAhead, prepareSession, restartReading, watchPreparation } from "../data/sessionService";
+import { continueWriting, CourseFinishedError, isWriting, prefetchNext, prepareAhead, prepareSession, restartReading, stopPreparation, watchPreparation } from "../data/sessionService";
 import { type Key, useT } from "../i18n";
 import { scheduleReminders, setReminder } from "../native/reminders";
 import { useNav } from "../nav/store";
@@ -243,12 +243,14 @@ export function SessionScreen({ skillsetId, minutes, offline }: { skillsetId: st
         if (await confirmDialog(t("session.leave"), { text: t("session.leaveText"), ok: t("session.leaveOk") })) pop();
       } else {
         abortRef.current?.abort();
+        // leaving the preparation stops it everywhere (a retry or a job started elsewhere too, 2.1.2)
+        if (phase === "loading") stopPreparation(skillsetId);
         pop();
       }
     };
     window.addEventListener("pes:session-back", onBack);
     return () => window.removeEventListener("pes:session-back", onBack);
-  }, [phase, pop, t]);
+  }, [phase, pop, t, skillsetId]);
 
   const aiNow = useAiState();
   const pages: Page[] = useMemo(() => {
