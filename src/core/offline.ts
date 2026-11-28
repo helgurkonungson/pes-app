@@ -6,6 +6,7 @@
  *
  * Note: no regex lookbehind here (Safari < 16.4 can't parse it).
  */
+import { unfitForQuestion } from "./cleanText";
 import { rng } from "./normalize";
 import { planSession } from "./planner";
 import type { Chunk, LessonContent, Mcq, PlacementContent, TheorySection } from "./types";
@@ -278,7 +279,8 @@ export function makeGapQuestions(units: Unit[], count: number, labels: OfflineLa
   const terms = extractTerms(units);
   if (terms.length < 4) return [];
   const byScore = [...terms].sort((a, b) => b.score - a.score);
-  const candidates = units.filter((u) => u.words >= 8 && u.words <= 40);
+  // not from references, author lists, contents, abbreviation lists or drug tables (2.1.0)
+  const candidates = units.filter((u) => u.words >= 8 && u.words <= 40 && !unfitForQuestion(u.text));
   // spread questions across the reading: walk candidates in evenly spaced order
   const order: Unit[] = [];
   const step = Math.max(1, Math.floor(candidates.length / Math.max(1, count)));

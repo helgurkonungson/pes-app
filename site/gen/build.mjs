@@ -137,7 +137,7 @@ ${GUIDES[lang] ? `<li><a href="${p}/guides/">${GUIDES[lang].nav}</a></li>\n` : "
 ${STORES.apk.status === "live" ? `<li><a href="${STORES.apk.url}">${t.store.apk}</a></li>\n` : ""}<li><a href="${p}/docs/">${t.nav.docs}</a></li>
 </ul></div>
 </div>
-${phBadge(lang, "foot-badge")}
+${badges(lang, "foot-badges")}
 <p class="seller">© 2026 ${esc(s.nameShort || s.name)}</p>
 </div></footer>`;
 }
@@ -190,13 +190,17 @@ ${footer(o.lang)}
 
 const docHref = (lang, id) => `${pre(lang)}/${id}/`;
 
-// ---------------------------------------------------------------- Product Hunt badge
+// ---------------------------------------------------------------- launch badges (Product Hunt, SaaSHub)
 // Not on Russian-language and CIS pages (ru, be, kk, /cis/). Dark by default, light in the light theme — like the site.
 const PH_LANGS = LANGS.map((l) => l.id).filter((l) => !["ru", "be", "kk"].includes(l));
 const PH_IMG = (theme) => `https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1312855&amp;theme=${theme}&amp;t=1794669492538`;
 const phBadge = (lang, cls = "") => PH_LANGS.includes(lang)
   ? `<a class="ph-badge${cls ? " " + cls : ""}" href="https://www.producthunt.com/products/chompbook-ai-study-tutor?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-chompbook" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: light)" srcset="${PH_IMG("light")}"><img alt="Chompbook - AI tutor that checks your answers, not your guesses | Product Hunt" width="250" height="54" src="${PH_IMG("dark")}" loading="lazy"></picture></a>`
   : "";
+// SaaSHub (approved 2026-11-27): every language
+const saashubBadge = () =>
+  `<a class="saashub-badge" href="https://www.saashub.com/chompbook?utm_source=badge&amp;utm_campaign=badge&amp;utm_content=chompbook&amp;badge_variant=color&amp;badge_kind=approved" target="_blank" rel="noopener noreferrer"><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Chompbook badge" width="150" loading="lazy"></a>`;
+const badges = (lang, cls = "") => `<div class="badges${cls ? " " + cls : ""}">${phBadge(lang)}${saashubBadge()}</div>`;
 
 // ---------------------------------------------------------------- landing
 
@@ -214,10 +218,13 @@ function storeButtons(lang, campaign = "home") {
     const end = live ? "a" : "span";
     return `<${tag} class="btn store${live ? "" : " soon"}">${icon}<span class="two"><small>${esc(sub)}</small>${name}</span></${end}>`;
   };
+  // RuStore: on the CIS languages; first where Google Play isn't available (Russia, Belarus)
+  const ru = ["ru", "be", "uk", "kk"].includes(lang) ? b("ruStore", "RuStore", I.bag) : "";
+  const ruFirst = ["ru", "be", "kk"].includes(lang);
+  const list = [b("play", "Google Play", I.play), b("appStore", "App Store", I.phone)];
+  if (ru) ruFirst ? list.unshift(ru) : list.push(ru);
   return `<div class="stores">
-${b("play", "Google Play", I.play)}
-${b("appStore", "App Store", I.phone)}
-${lang === "ru" || lang === "be" || lang === "uk" ? b("ruStore", "RuStore", I.bag) : ""}
+${list.join("\n")}
 </div>`;
 }
 
@@ -281,7 +288,7 @@ function landing(lang) {
         "@type": "MobileApplication", "@id": `${SITE}/#app`, name: "Chompbook", alternateName: "Грызи",
         operatingSystem: "Android", applicationCategory: "EducationalApplication", inLanguage: LANGS.map((l) => l.id),
         description: t.desc, url: `${SITE}${p}/`, image: `${SITE}/img/icon-192.png`,
-        installUrl: STORES.play.url, sameAs: [STORES.play.url],
+        installUrl: STORES.play.url, sameAs: [STORES.play.url, ...(STORES.ruStore.status === "live" ? [STORES.ruStore.url] : [])],
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         author: { "@type": "Person", name: SELLER.en.name },
       },
@@ -297,7 +304,7 @@ function landing(lang) {
 <p class="lead">${esc(t.hero.lead)}</p>
 ${storeButtons(lang)}
 ${STORES.apk.status === "live" ? `<p class="apk">${esc(t.hero.apk)} <a href="${STORES.apk.url}" rel="noopener">${esc(t.hero.apkLink)}</a></p>\n` : ""}<ul class="ticks">${t.hero.ticks.map((x) => `<li>${I.check}${esc(x)}</li>`).join("")}</ul>
-${phBadge(lang)}
+${badges(lang)}
 </div>
 <div class="stage" aria-hidden="true">
 <div class="phone back"><div class="screen">${shot(5, "on")}</div></div>

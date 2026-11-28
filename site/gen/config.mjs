@@ -40,7 +40,7 @@ export const CF_BEACON_TOKEN = "10e40fe76c88497dae4b478cd20bf33d";
 export const STORES = {
   play: { status: "live", url: `https://play.google.com/store/apps/details?id=${APP_ID}` },
   appStore: { status: "soon", url: "" },
-  ruStore: { status: "soon", url: `https://www.rustore.ru/catalog/app/${APP_ID}` },
+  ruStore: { status: "live", url: `https://www.rustore.ru/catalog/app/${APP_ID}` }, // live since 2026-11-28
   apk: { status: "off", url: "https://github.com/helgurkonungson/pes-app/releases/latest" },
 };
 

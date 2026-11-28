@@ -173,6 +173,112 @@ export function analyzeChunks(chunks: Chunk[]): ChunkAnalysis {
   return { skip, startLine };
 }
 
+/**
+ * A sentence a fill-in-the-gap question must not be made from: a reference, a line of the
+ * list of authors or the contents, a list of abbreviations ("УЗИ – ультразвуковое
+ * исследование УВО – …"), or a row of a table of drugs and doses ("ВЕЛ+СОФ** 1 таб.").
+ */
+export function unfitForQuestion(sentence: string): boolean {
+  if (looksLikeCitation(sentence) || looksLikeRoster(sentence) || looksLikeContentsLine(sentence)) return true;
+  const { signs } = citationSigns(sentence);
+  if (signs >= 1 && /\bet al\b|\/\/|doi|pmid/i.test(sentence)) return true;
+  // abbreviation lists: "ABC – meaning" three times or more
+  if ((sentence.match(/(^|\s)[\p{Lu}][\p{Lu}\p{N}/-]{1,9}\s+[–—-]\s+\p{Ll}/gu)?.length ?? 0) >= 3) return true;
+  // table rows: marks like "**", lots of abbreviations and numbers, hardly any ordinary words
+  if ((sentence.match(/\*/g)?.length ?? 0) >= 4) return true;
+  const toks = sentence.match(/[\p{L}\p{N}][\p{L}\p{N}-]*/gu) ?? [];
+  const caps = toks.filter((t) => /^[\p{Lu}\p{N}][\p{Lu}\p{N}-]*$/u.test(t)).length;
+  return toks.length >= 6 && caps / toks.length > 0.4;
+}
+
+// ---------- reference lists, author rosters and contents inside the text ----------
+// Clinical guidelines, papers and textbooks keep their bibliography, the list of authors
+// and the table of contents on the same pages as the content, so whole-chunk checks miss
+// them. These line checks find them (2.1.0: questions about a random paper or an author's
+// employer came from such lines).
+
+const INITIALS = /\p{Lu}\.\s?\p{Lu}\./gu; // "Н. А." "H.F."
+const VANCOUVER = /\b\p{Lu}[\p{Ll}'’-]+\s\p{Lu}{1,2}(?=[,.])/gu; // "Kuna L," "Alter MJ."
+
+/** Signs that a line is (part of) a bibliography entry. */
+function citationSigns(line: string): { entry: boolean; signs: number } {
+  const l = line.replace(/^\d{1,4}\s+(?=\d{1,3}\.\s)/, ""); // the page number glued to the line
+  const numbered = /^\[?\d{1,3}[.\]]\s*/.test(l);
+  const authorStart = /^\[?\d{1,3}[.\]]\s*\p{Lu}[\p{L}'’-]+,?\s+(\p{Lu}\.\s?){1,2}/u.test(l) || /^\[?\d{1,3}[.\]]\s*\p{Lu}[\p{Ll}'’-]+\s+\p{Lu}{1,3}[,.]/u.test(l);
+  const signs = [
+    /\bet al\b|\bи др\./i.test(l),
+    /\b(19|20)\d{2}\s*[;,]\s*(т\.\s*|vol\.\s*)?\d+\s*[(:]|[–-]\s*(19|20)\d{2}\.\s*[–-]/.test(l),
+    /\bdoi[:\s]|\bpmid\b|https?:\/\//i.test(l),
+    /\/\/\s*\p{L}/u.test(l),
+    (l.match(INITIALS)?.length ?? 0) >= 2 || (l.match(VANCOUVER)?.length ?? 0) >= 3,
+    /\bС\.\s*\d+|[–-]\s*\d+\s*с\.(\s|$)|\bpp?\.\s*\d+\s*[-–]\s*\d+|\d+\(\d+\):\d+/u.test(l),
+  ].filter(Boolean).length;
+  return { entry: numbered && authorStart, signs };
+}
+
+/** A bibliography line: a numbered entry starting with an author, or a line full of citation marks. */
+export function looksLikeCitation(line: string): boolean {
+  const { entry, signs } = citationSigns(line);
+  return (entry && (signs >= 1 || wordsOf(line) <= 60)) || signs >= 3;
+}
+
+const DEGREE = /[кд]\.\s?[мбпфхтэюи]\.\s?н\.|профессор|доцент|академик|член-корр|ассистент|сотрудник|заведующ|руководител|главный|президент|врач|Минздрав|\bФГ[А-ЯЁ]{2,}|университет|институт/iu;
+const FULL_NAME = /\p{Lu}\p{Ll}+(-\p{Lu}\p{Ll}+)?\s+\p{Lu}\p{Ll}+\s+\p{Lu}\p{Ll}+(вич|вна|ична|чна|оглы|кызы)\s*[,–—-]/u;
+
+/** A line of a list of authors: "Иванов Иван Иванович – д.м.н., профессор, …". */
+export function looksLikeRoster(line: string): boolean {
+  const m = line.match(FULL_NAME);
+  return !!m && (m.index ?? 0) < 120 && DEGREE.test(line.slice(m.index ?? 0, (m.index ?? 0) + 260));
+}
+
+const TOC_ITEM = /(^|\s)(\d{1,2}(\.\d{1,2})*\.?|Приложение\s+[А-ЯA-Z]\d?\.?|Глава\s+\d+\.?|Chapter\s+\d+\.?|Appendix\s+[A-Z\d]+\.?)\s+(?=\p{Lu})/gu;
+
+/** Table-of-contents lines glued into one line: "1.1 Определение 1.2 Этиология 1.3 …". */
+export function looksLikeContentsLine(line: string): boolean {
+  const items = line.match(TOC_ITEM)?.length ?? 0;
+  if (items < 4) return /^(\d{1,4}\s+)?(оглавление|содержание|contents|table of contents)\s*$/iu.test(line.trim());
+  const rest = line.replace(TOC_ITEM, " ");
+  // contents have item titles only — hardly any sentence ends between them
+  return wordsOf(line) / items <= 16 && (rest.match(/[.!?](\s|$)/g)?.length ?? 0) <= items / 4;
+}
+
+/** "pp. 39–43" / "p. 7" (the PDF importer's chunk titles) → the page range. */
+function pageRange(title: string): [number, number] | null {
+  const m = title.match(/^pp?\.\s*(\d+)(?:\s*[–-]\s*(\d+))?$/);
+  return m ? [Number(m[1]), Number(m[2] ?? m[1])] : null;
+}
+
+/**
+ * Removes bibliography entries, author lists and contents lines from a chunk's (cleaned)
+ * text, and the page numbers PDF pages start with ("39 10. Lohr…"). Lines squeezed
+ * between two removed lines (wrapped parts of an entry) go too.
+ */
+export function stripNonContent(text: string, title = ""): string {
+  const pages = pageRange(title);
+  const paras = text.split("\n\n").map((p) => {
+    if (!pages) return p;
+    const m = p.match(/^(\d{1,4})\s+(?=\S)/);
+    return m && Number(m[1]) >= pages[0] && Number(m[1]) <= pages[1] ? p.slice(m[0].length) : p;
+  });
+  const out = paras.map((p) => {
+    const lines = p.split("\n");
+    const drop = lines.map((l) => looksLikeCitation(l) || looksLikeRoster(l) || looksLikeContentsLine(l));
+    for (let i = 1; i < lines.length - 1; i++) if (!drop[i] && drop[i - 1] && drop[i + 1] && wordsOf(lines[i]) <= 30) drop[i] = true;
+    // wrapped parts of entries near other entries: any citation mark ("Hepatology 2017;66:597A",
+    // "Epub ahead of print", "Медицина. – 2002. – 384 с.") is enough there
+    for (let pass = 0; pass < 2; pass++)
+      for (let i = 0; i < lines.length; i++) {
+        if (drop[i]) continue;
+        const near = drop.slice(Math.max(0, i - 2), i).some(Boolean) || drop.slice(i + 1, i + 3).some(Boolean);
+        if (near && (citationSigns(lines[i]).signs >= 1 || /\bepub\b|\bjournal\b|\bvol\.|№\s*\d|\bNo\s?\d/i.test(lines[i]))) drop[i] = true;
+      }
+    // a page of references keeps a few wrapped title lines that look like prose: drop it whole
+    if (lines.length >= 4 && drop.filter(Boolean).length >= lines.length * 0.6) return "";
+    return lines.filter((_, i) => !drop[i]).join("\n");
+  });
+  return out.filter((p) => p.trim()).join("\n\n");
+}
+
 /** Chunks as lessons should see them: front/back matter (and material the learner already knows) skipped, text cleaned. */
 export function lessonChunks(chunks: Chunk[], known?: readonly string[]): Chunk[] {
   const { skip, startLine } = analyzeChunks(chunks);
@@ -180,11 +286,13 @@ export function lessonChunks(chunks: Chunk[], known?: readonly string[]): Chunk[
   const knownSet = new Set(known ?? []);
   const left = chunks.filter((c) => !skip.has(c.id) && !knownSet.has(c.id));
   const keep = left.length ? left : chunks.filter((c) => !skip.has(c.id));
-  return keep
-    .map((c) => {
-      let text = cleanSourceText(c.text);
-      const from = startLine.get(c.id);
-      if (from) text = text.split("\n").slice(from).join("\n");
-      return { ...c, text };
-    });
+  const cleaned = keep.map((c) => {
+    let text = cleanSourceText(c.text);
+    const from = startLine.get(c.id);
+    if (from) text = text.split("\n").slice(from).join("\n");
+    return { ...c, text: stripNonContent(text, c.title) };
+  });
+  // a part that was nothing but references or the list of authors — unless that would leave nothing
+  const real = cleaned.filter((c) => letters(c.text) >= 80);
+  return real.length ? real : cleaned;
 }

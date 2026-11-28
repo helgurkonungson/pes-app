@@ -44,6 +44,7 @@
 | **Health apps** | No health features |
 | **Actor / celebrity, gambling, VPN** | Не применимо |
 | **Generative AI** (если Play спросит в анкетах) | Приложение генерирует учебный текст с помощью сторонних AI-моделей. Пожаловаться можно прямо в уроке (флажок). Фильтры безопасности — на стороне поставщиков моделей |
+| **Foreground service permissions** (с 2.1.0) | Тип **Data sync** → вариант «Network transfer: Upload or download (other)». Описание: «While the app writes a lesson, it downloads the lesson text from an AI service in several requests (1–5 minutes). The user starts it by opening a lesson; if they switch to another app, a foreground service with an ongoing "Preparing your lesson" notification keeps the download going, and it stops as soon as the lesson is ready. Without it Android freezes the app and the lesson is lost.» Влияние на пользователя: «If deferred, the lesson preparation stops and the user has to wait again when returning.» Видео (YouTube, без звука можно): начать урок с ИИ → свернуть приложение → в шторке «Готовим урок» → приходит «Урок готов» → нажать и открыть урок |
 
 ### Content rating — анкета IARC
 - **Категория:** *Reference, News, or Educational*.

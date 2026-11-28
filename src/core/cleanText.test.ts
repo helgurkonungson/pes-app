@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeChunks, cleanSourceText, lessonChunks } from "./cleanText";
+import { analyzeChunks, cleanSourceText, lessonChunks, looksLikeCitation, looksLikeContentsLine, looksLikeRoster, stripNonContent, unfitForQuestion } from "./cleanText";
 import { buildOfflineLesson, type OfflineLabels } from "./offline";
 import type { Chunk } from "./types";
 
@@ -81,5 +81,50 @@ describe("front and back matter", () => {
     const body = lesson.theory.sections.map((s) => s.body).join(" ");
     expect(body).toContain("Глава 1. Что такое данные");
     expect(body).not.toMatch(/Предисловие|ISBN|писалась долго/);
+  });
+});
+
+describe("references, author lists and contents inside the text (2.1.0)", () => {
+  const refs = [
+    "10. Lohman, K. T. Viral replication in blood cells and response to therapy. J. Med. Virol. 1998;46(4):314-21.",
+    "11. Арсеньев, Н. А. Хемокиновые рецепторы в печени больных гепатитом. Бюллетень медицины. – 2015. – No 8. – С. 218 – 222.",
+    "12. Kuna L, Jakab J, Smolic R, Wu GY. Extrahepatic manifestations of viral hepatitis. J Clin Hepatol. 2019;7(2):172-182.",
+    "Medicine. – 2002. – 384 с.",
+    "13. Chen M, Li J, Fang Z, et al. A regimen in chronic kidney disease: a systematic review. Virology Journal 2019;16:34.",
+  ];
+  it("recognises bibliography entries, rosters of authors and contents lines", () => {
+    expect(looksLikeCitation(refs[0])).toBe(true);
+    expect(looksLikeCitation(refs[1])).toBe(true);
+    expect(looksLikeCitation(refs[2])).toBe(true);
+    expect(looksLikeRoster("57 Петров Александр Сергеевич – к.м.н., руководитель центра инфекционных болезней ФГБУ «НМИЦ» Минздрава России, врач-инфекционист.")).toBe(true);
+    expect(looksLikeContentsLine("2 Оглавление Список сокращений Термины и определения 1. Краткая информация 1.1 Определение 1.2 Этиология и патогенез 1.3 Эпидемиология 1.4 Классификация")).toBe(true);
+    // ordinary prose stays
+    for (const l of [
+      "Гепатит – воспаление в ткани печени, характеризуется наличием некровоспалительных изменений в биоптате печени.",
+      "Наиболее значимым является парентеральный путь передачи, существенно реже – половой и вертикальный пути передачи [18].",
+      "In 2019, Smith and colleagues showed that steady practice beats cramming: learners who spread 10 sessions over a month remembered twice as much.",
+      "1. Define the goal. Write down what you want to be able to do after the course, in one sentence.",
+    ]) {
+      expect(looksLikeCitation(l)).toBe(false);
+      expect(looksLikeRoster(l)).toBe(false);
+      expect(looksLikeContentsLine(l)).toBe(false);
+    }
+  });
+  it("strips them from a PDF chunk, with the page numbers glued to its pages", () => {
+    const prose1 = "Гепатит – воспаление в ткани печени. Оно часто протекает без симптомов и выявляется случайно при обследовании.";
+    const text = `39 ${refs[0]}\n${refs[1]}\n${refs[2]}\n${refs[3]}\n${refs[4]}\n\n40 ${prose1}`;
+    const out = stripNonContent(text, "pp. 39–40");
+    expect(out).toBe(prose1);
+  });
+  it("a chunk that was only references is left out of lessons", () => {
+    order = 0;
+    const chunks = [chunk("pp. 1–2", prose("Основы")), chunk("pp. 3–4", `3 ${refs.join("\n")}\n${refs.join("\n")}`), chunk("pp. 5–6", prose("Продолжение"))];
+    expect(lessonChunks(chunks).map((c) => c.title)).toEqual(["pp. 1–2", "pp. 5–6"]);
+  });
+  it("no gap question is made from references, abbreviation lists or drug tables", () => {
+    expect(unfitForQuestion("Marcus M Mücke, et al. Hepatitis B virus reactivation during therapy: a systematic review.")).toBe(true);
+    expect(unfitForQuestion("УЗИ – ультразвуковое исследование УВО – устойчивый вирусологический ответ ХБП – хроническая болезнь почек")).toBe(true);
+    expect(unfitForQuestion("Схема 1 Велпатасвир + софосбувир** ВЕЛ+СОФ** 1 таб. ГЛЕ+ПИБ** 3 таб.")).toBe(true);
+    expect(unfitForQuestion("Активность трансаминаз может быть как повышенной, так и в пределах референсных значений.")).toBe(false);
   });
 });

@@ -21,6 +21,7 @@ import { asReviewQuestions, dueCards, isCheckpoint, testCards } from "../core/sr
 import { localDay } from "../core/dates";
 import type { Chunk, LessonContent, LessonDraft, Mcq, Session, Skillset } from "../core/types";
 import { t } from "../i18n";
+import { holdBackgroundWork, notifyLessonReady } from "../native/background";
 import { db, getProfile } from "./db";
 import { doneCourseLessonIds, findReadySession, lastDoneLesson, nextSessionNumber, openAnswerGaps, recentMistakes, saveSession, skillsetCards, skillsetChunks, skipPlacement } from "./repo";
 
@@ -51,20 +52,63 @@ export interface PrepareOptions {
   signal?: AbortSignal;
   /** Build an offline lesson even if AI is available. */
   offline?: boolean;
+  /** Tell the learner with a notification when it is ready and nobody is watching (2.1.0). */
+  notify?: boolean;
+  /** Write the first lesson now, while the placement test is still being taken (2.1.0). */
+  ahead?: boolean;
 }
 
 const inflight = new Map<string, Promise<Session>>();
 
+/** Skillsets whose loading screen is open and visible: no "ready" notification for them. */
+const watching = new Map<string, number>();
+
+/** The loading screen of a skillset is open (returns the function to call when it closes). */
+export function watchPreparation(skillsetId: string): () => void {
+  watching.set(skillsetId, (watching.get(skillsetId) ?? 0) + 1);
+  let done = false;
+  return () => {
+    if (done) return;
+    done = true;
+    const n = (watching.get(skillsetId) ?? 1) - 1;
+    if (n > 0) watching.set(skillsetId, n);
+    else watching.delete(skillsetId);
+  };
+}
+
+const nobodyWatching = (skillsetId: string) => !watching.has(skillsetId) || (typeof document !== "undefined" && document.visibilityState === "hidden");
+
 /**
  * Returns a ready (or already started) session for the skillset, preparing one if needed.
  * The first session of a skillset is the placement test when AI is available.
+ * The app keeps running while it is prepared, also in the background (2.1.0).
  */
 export function prepareSession(skillsetId: string, minutesIn: number, opts: PrepareOptions = {}): Promise<Session> {
-  const key = `${skillsetId}:${minutesIn}:${opts.offline ? "off" : "auto"}`;
+  const key = `${skillsetId}:${minutesIn}:${opts.offline ? "off" : opts.ahead ? "ahead" : "auto"}`;
   const running = inflight.get(key);
-  if (running) return running;
-  const p = doPrepare(skillsetId, minutesIn, opts).finally(() => inflight.delete(key));
-  inflight.set(key, p);
+  const p =
+    running ??
+    (() => {
+      const release = opts.offline ? () => undefined : holdBackgroundWork();
+      // a first lesson still being written ahead of the placement test: let it get saved first
+      const ahead = opts.ahead ? undefined : [...inflight].find(([k]) => k.startsWith(`${skillsetId}:`) && k.endsWith(":ahead"))?.[1];
+      const run = () => doPrepare(skillsetId, minutesIn, opts);
+      const job = (ahead ? ahead.then(run, run) : run()).finally(() => {
+        inflight.delete(key);
+        release();
+      });
+      inflight.set(key, job);
+      return job;
+    })();
+  if (opts.notify) {
+    void p
+      .then(async (s) => {
+        if (!nobodyWatching(skillsetId)) return;
+        const sk = await db.skillsets.get(skillsetId);
+        if (sk) await notifyLessonReady({ skillsetId, minutes: minutesIn, name: sk.name, test: s.kind !== "lesson" });
+      })
+      .catch(() => undefined);
+  }
   return p;
 }
 
@@ -263,6 +307,8 @@ interface WriterInputs {
 
 /** Background writers of lessons the learner has already started, by session id. */
 const writers = new Map<string, Promise<void>>();
+/** Stops a background writer (its lesson was dropped). */
+const writerStops = new Map<string, AbortController>();
 
 export function isWriting(sessionId: string): boolean {
   return writers.has(sessionId) || resuming.has(sessionId);
@@ -284,6 +330,7 @@ async function writeAiLesson(
   const profile = await getProfile();
   // the screen's cancel button stops writing only until the lesson can start
   const inner = new AbortController();
+  writerStops.set(base.id, inner);
   let started = existing;
   opts.signal?.addEventListener("abort", () => {
     if (!started) inner.abort();
@@ -342,8 +389,14 @@ async function writeAiLesson(
     });
     const entry = tracked.then(() => undefined);
     writers.set(base.id, entry);
+    // the rest of the lesson keeps being written with the app in the background too
+    const release = holdBackgroundWork();
     void entry.finally(() => {
-      if (writers.get(base.id) === entry) writers.delete(base.id);
+      release();
+      if (writers.get(base.id) === entry) {
+        writers.delete(base.id);
+        if (writerStops.get(base.id) === inner) writerStops.delete(base.id);
+      }
     });
   });
 }
@@ -403,7 +456,9 @@ async function doPrepare(skillsetId: string, minutesIn: number, opts: PrepareOpt
   const state = aiState(profile, await providerReady());
   const useAi = !opts.offline && state === "ok";
 
-  let kind: Session["kind"] = needsPlacement(skillset) ? "placement" : "lesson";
+  // ahead: the first lesson is written while the placement test is being taken
+  let kind: Session["kind"] = needsPlacement(skillset) && !opts.ahead ? "placement" : "lesson";
+  if (opts.ahead && !useAi) throw new Error("Lessons are written ahead only with AI");
   if (kind === "placement") {
     // an already written placement test needs no AI to take
     const readyTest = await findReadySession(skillsetId, minutes, "placement");
@@ -434,7 +489,14 @@ async function doPrepare(skillsetId: string, minutesIn: number, opts: PrepareOpt
   const existing = await findReadySession(skillsetId, minutes, kind);
   if (existing) {
     const staleOffline = existing.status === "ready" && existing.lesson?.mode === "offline" && useAi;
-    if (!staleOffline) {
+    // written ahead of the placement test, and the test showed all its material is known
+    const known = new Set(skillset.placement?.known ?? []);
+    const allKnown = existing.status === "ready" && !existing.startedAt && !existing.progress.page && existing.chunkIds.length > 0 && existing.chunkIds.every((id) => known.has(id));
+    if (allKnown) {
+      writerStops.get(existing.id)?.abort(); // its writer must not touch the new lesson's draft
+      await db.drafts.delete(skillsetId);
+    }
+    if (!staleOffline && !allKnown) {
       if (existing.lesson?.building && !writers.has(existing.id)) void continueWriting(existing.id).catch(() => undefined);
       return refreshReview(existing);
     }
@@ -481,7 +543,7 @@ async function doPrepare(skillsetId: string, minutesIn: number, opts: PrepareOpt
       await reportAiOk();
     } catch (e) {
       // no credits / rejected key: remember it and continue offline; anything else goes to the screen
-      if (!(e instanceof AiError) || !isBlocking(e.kind)) throw e;
+      if (opts.ahead || !(e instanceof AiError) || !isBlocking(e.kind)) throw e;
       await reportAiError(e);
       fallback = e.kind;
       if (kind === "placement") {
@@ -509,6 +571,22 @@ async function doPrepare(skillsetId: string, minutesIn: number, opts: PrepareOpt
   if (!(await db.skillsets.get(skillsetId))) throw new Error("Skillset was deleted");
   await saveSession(base);
   return base;
+}
+
+/**
+ * While the placement test is being taken, write the first lesson (2.1.0): writing takes
+ * minutes, the test takes a few. When the test is done, a lesson whose material the test
+ * showed as known is dropped and written again; otherwise it is ready at once.
+ */
+export async function prepareAhead(skillsetId: string, minutes: number): Promise<void> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+  const sk = await db.skillsets.get(skillsetId);
+  if (!sk || sk.courseId || !needsPlacement(sk)) return;
+  const profile = await getProfile();
+  if (aiState(profile, await providerReady()) !== "ok") return;
+  prepareSession(skillsetId, minutes, { ahead: true }).catch(() => {
+    /* best effort — the lesson is written after the test instead */
+  });
 }
 
 /** After finishing a session, quietly prepare the next AI lesson so it is ready (and works offline). */

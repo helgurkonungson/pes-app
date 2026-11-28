@@ -55,6 +55,13 @@
                 android:resource="@xml/streak_widget_info" />
         </receiver>
 
+        <!-- Keeps the app alive while a lesson is prepared in the background (2.1.0).
+             Play Console → App content → Foreground service permissions: "Data sync". -->
+        <service
+            android:name=".LessonWorkService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -69,4 +76,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 </manifest>
