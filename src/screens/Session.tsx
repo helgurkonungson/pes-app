@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { ArrowLeft, ArrowRight, Check, CloudOff, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bell, Check, CloudOff, X } from "lucide-react";
 import { liveQuery } from "dexie";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiError } from "../ai/client";
@@ -18,11 +18,12 @@ import { db, getProfile } from "../data/db";
 import { useProfile } from "../data/hooks";
 import { completeSession, skipPlacement } from "../data/repo";
 import { writeSnapshot } from "../data/safety";
-import { continueWriting, CourseFinishedError, isWriting, prefetchNext, prepareSession, restartReading } from "../data/sessionService";
+import { continueWriting, CourseFinishedError, isWriting, prefetchNext, prepareAhead, prepareSession, restartReading, watchPreparation } from "../data/sessionService";
 import { type Key, useT } from "../i18n";
 import { scheduleReminders, setReminder } from "../native/reminders";
 import { useNav } from "../nav/store";
 import { keepScreenOn } from "../native/awake";
+import { askToNotify, clearLessonReady } from "../native/background";
 import { aiErrorDetail, aiErrorText } from "./aiText";
 import { haptic } from "../native/haptics";
 import { Congrats } from "./session/Congrats";
@@ -52,6 +53,8 @@ export function SessionScreen({ skillsetId, minutes, offline }: { skillsetId: st
   const [genSteps, setGenSteps] = useState<{ done: number; total: number } | null>(null);
   const [sectionOf, setSectionOf] = useState({ i: 1, n: 1 });
   const abortRef = useRef<AbortController | null>(null);
+  /** The learner left with "Notify me when it's ready": preparing goes on without the screen (2.1.0). */
+  const detachedRef = useRef(false);
   /** The app went to the background (phone asleep, switched away) while the lesson was being written. */
   const wasHiddenRef = useRef(false);
   const autoResumesRef = useRef(0);
@@ -73,9 +76,13 @@ export function SessionScreen({ skillsetId, minutes, offline }: { skillsetId: st
       if (document.visibilityState === "hidden") wasHiddenRef.current = true;
     };
     document.addEventListener("visibilitychange", onHide);
+    // while this screen shows the preparation, no "lesson ready" notification is needed
+    const unwatch = watchPreparation(skillsetId);
+    detachedRef.current = false;
     prepareSession(skillsetId, minutes, {
       offline: forceOffline,
       signal: ctrl.signal,
+      notify: !forceOffline,
       onProgress: (s, detail, st) => {
         if (st) setGenSteps(st);
         if (s === "research") return setStage("session.researching");
@@ -92,7 +99,9 @@ export function SessionScreen({ skillsetId, minutes, offline }: { skillsetId: st
       },
     })
       .then((s) => {
-        if (ctrl.signal.aborted) return;
+        unwatch();
+        if (ctrl.signal.aborted || detachedRef.current) return;
+        clearLessonReady();
         autoResumesRef.current = 0;
         setSession(s);
         setProgress(s.progress);
@@ -100,7 +109,8 @@ export function SessionScreen({ skillsetId, minutes, offline }: { skillsetId: st
         setReadyPhase(s.status === "active" ? "run" : "countdown");
       })
       .catch((e) => {
-        if (ctrl.signal.aborted) return;
+        unwatch();
+        if (ctrl.signal.aborted || detachedRef.current) return;
         // a request cut off by sleep / background: continue from the saved steps on return
         const kind = e instanceof AiError ? e.kind : undefined;
         const resumable = kind === "network" || kind === "overloaded" || (kind === "api" && (e.status ?? 0) >= 500);
@@ -122,11 +132,36 @@ export function SessionScreen({ skillsetId, minutes, offline }: { skillsetId: st
         setPhase("error");
       });
     return () => {
-      ctrl.abort();
+      unwatch();
+      if (!detachedRef.current) ctrl.abort();
       release();
       document.removeEventListener("visibilitychange", onHide);
     };
   }, [skillsetId, minutes, attempt, forceOffline]);
+
+  // ---- back on a prepared lesson: its "ready" notification is no longer needed ----
+  useEffect(() => {
+    if (phase === "loading") return;
+    const clear = () => {
+      if (document.visibilityState === "visible") clearLessonReady();
+    };
+    clear();
+    document.addEventListener("visibilitychange", clear);
+    return () => document.removeEventListener("visibilitychange", clear);
+  }, [phase]);
+
+  // ---- the placement test is on: write the first lesson meanwhile (2.1.0) ----
+  const placementOn = phase === "run" && session?.kind === "placement";
+  useEffect(() => {
+    if (placementOn) void prepareAhead(skillsetId, minutes).catch(() => undefined);
+  }, [placementOn, skillsetId, minutes]);
+
+  /** Leave the loading screen; the lesson keeps being prepared and a notification says when it is ready. */
+  const leaveAndNotify = async () => {
+    await askToNotify();
+    detachedRef.current = true;
+    pop();
+  };
 
   // ---- countdown ----
   useEffect(() => {
@@ -265,8 +300,13 @@ export function SessionScreen({ skillsetId, minutes, offline }: { skillsetId: st
                 <>
                   <LoadingStatus stage={stage} stageText={stage === "session.stepSection" ? t(stage, sectionOf) : t(stage)} steps={forceOffline ? null : genSteps} />
                   <p className="muted small" style={{ maxWidth: 300 }}>
-                    {forceOffline ? t("session.offlineFast") : t("session.slowHint")}
+                    {forceOffline ? t("session.offlineFast") : Capacitor.isNativePlatform() ? t("session.leaveHint") : t("session.slowHint")}
                   </p>
+                  {!forceOffline && Capacitor.isNativePlatform() && (
+                    <button className="btn ghost" onClick={leaveAndNotify}>
+                      <Bell size={18} /> {t("bg.notifyMe")}
+                    </button>
+                  )}
                 </>
               )}
             </>

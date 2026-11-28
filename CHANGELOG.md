@@ -2,6 +2,12 @@
 
 All notable changes to Chompbook (formerly PES). Versions follow semver; every new version on a store branch becomes a GitHub Release (docs/BRANCHES.md).
 
+## 2.1.0 — 2026-11-28
+
+- **Lessons get ready in the background:** you can switch to another app while an AI lesson is being written. Chompbook keeps working (a "Preparing your lesson" notification shows it) and tells you with a notification when the lesson is ready; a tap opens it. On the loading screen, "Notify me when it's ready" lets you leave at once.
+- **The first lesson is written while you take the placement test:** it used to start only after the test. If the test shows you already know everything in it, it is written again; otherwise it's ready the moment you finish.
+- **No more questions about references and authors:** lessons and questions from PDFs (clinical guidelines, papers, textbooks) no longer use the reference list, the list of authors with their workplaces or the table of contents. Fill-in-the-gap questions also skip abbreviation lists and drug tables, and the page numbers glued to the start of PDF pages are gone.
+
 ## 2.0.2 — 2026-11-15
 
 - **The worm looks where it crawls:** in the waiting game the worm's face now points up, the way it moves, instead of looking back at you.

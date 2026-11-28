@@ -35,7 +35,7 @@ import { importCourse } from "./courses";
 import { db, DB_VERSION, getProfile, PesDb, updateProfile } from "./db";
 import { addSource, buyStreakFreeze, completeSession, createSkillset, deleteSkillset, doneCourseLessonIds, exportBackup, importBackup, setRestDays, settleStreakNow, reopenPlacement, skipPlacement, wipeAll } from "./repo";
 import { clearSnapshots, readSnapshot, restoreIfEmpty, setSnapshotStore, SNAPSHOT, SNAPSHOT_PREV, type SnapshotStore, writeSnapshot } from "./safety";
-import { CourseFinishedError, prepareSession, restartReading, usableDraft } from "./sessionService";
+import { CourseFinishedError, prepareAhead, prepareSession, restartReading, usableDraft } from "./sessionService";
 
 const fixture = (name: string) => readFileSync(new URL(`../../tests/fixtures/${name}`, import.meta.url), "utf8");
 
@@ -279,6 +279,60 @@ describe("AI lessons and fallback", () => {
     const s = await newSkillset(true, true);
     const session = await prepareSession(s.id, 15);
     expect(session.kind).toBe("placement");
+  });
+
+  /** A placement test with two questions on each part of the material (refs = chunk ids). */
+  async function placementOn(skillsetId: string) {
+    const chunks = await db.chunks.where("skillsetId").equals(skillsetId).sortBy("order");
+    const q = aiLesson().quiz[0];
+    const questions = chunks.flatMap((c, i) => [0, 1].map((k) => ({ ...q, id: `p${i}-${k}`, ref: c.id })));
+    tutor.generatePlacement.mockResolvedValue({ intro: "Hi", questions });
+    return chunks;
+  }
+
+  it("writes the first lesson while the placement test is taken: it is ready right after the test (2.1.0)", async () => {
+    tutor.generateLesson.mockResolvedValue({ lesson: aiLesson() });
+    const s = await newSkillset(true, true);
+    await placementOn(s.id);
+    const test = await prepareSession(s.id, 15);
+    expect(test.kind).toBe("placement");
+    await prepareAhead(s.id, 15);
+    await vi.waitFor(async () => expect(await db.sessions.where("skillsetId").equals(s.id).filter((x) => x.kind === "lesson").count()).toBe(1));
+    // the test: everything wrong, nothing is known
+    await db.sessions.update(test.id, { status: "active", progress: { page: 0, mcq: Object.fromEntries(test.placement!.questions.map((q) => [q.id, (q.answer + 1) % 4])), seconds: 60 } });
+    await completeSession(test.id);
+    const ahead = (await db.sessions.where("skillsetId").equals(s.id).filter((x) => x.kind === "lesson").first())!;
+    const next = await prepareSession(s.id, 15);
+    expect(next.id).toBe(ahead.id);
+    expect(next.lesson?.mode).toBe("ai");
+    expect(tutor.generateLesson).toHaveBeenCalledOnce();
+  });
+
+  it("a lesson written ahead whose material the test showed as known is written again (2.1.0)", async () => {
+    tutor.generateLesson.mockResolvedValue({ lesson: aiLesson() });
+    const s = await newSkillset(true, true);
+    const chunks = await placementOn(s.id);
+    const test = await prepareSession(s.id, 15);
+    await prepareAhead(s.id, 15);
+    await vi.waitFor(async () => expect(await db.sessions.where("skillsetId").equals(s.id).filter((x) => x.kind === "lesson").count()).toBe(1));
+    const ahead = (await db.sessions.where("skillsetId").equals(s.id).filter((x) => x.kind === "lesson").first())!;
+    // every part is known (both answers on each right)
+    await passTest(test);
+    expect((await db.skillsets.get(s.id))!.placement?.known).toEqual(chunks.map((c) => c.id));
+    expect(ahead.chunkIds.length).toBeGreaterThan(0);
+    const next = await prepareSession(s.id, 15);
+    expect(next.id).not.toBe(ahead.id);
+    expect(await db.sessions.get(ahead.id)).toBeUndefined();
+    expect(tutor.generateLesson).toHaveBeenCalledTimes(2);
+  });
+
+  it("no lesson is written ahead without AI or after the test (2.1.0)", async () => {
+    const s = await newSkillset();
+    await prepareAhead(s.id, 15); // the test was skipped
+    keyState.key = null;
+    const t = await newSkillset(true, true);
+    await prepareAhead(t.id, 15);
+    expect(tutor.generateLesson).not.toHaveBeenCalled();
   });
 
   it("out of credits → remembers it and continues offline without asking AI again", async () => {
