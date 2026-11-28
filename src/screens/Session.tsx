@@ -295,7 +295,7 @@ export function SessionScreen({ skillsetId, minutes, offline }: { skillsetId: st
         <div className="preparing">
           {phase === "loading" ? (
             <>
-              <WormGame ready={readyPhase !== null} onDone={() => readyPhase && setPhase(readyPhase)} />
+              <WormGame ready={readyPhase !== null} onDone={() => readyPhase && session && setPhase(readyPhase)} />
               {readyPhase === null && (
                 <>
                   <LoadingStatus stage={stage} stageText={stage === "session.stepSection" ? t(stage, sectionOf) : t(stage)} steps={forceOffline ? null : genSteps} />
@@ -475,6 +475,8 @@ export function SessionScreen({ skillsetId, minutes, offline }: { skillsetId: st
               if (!(await confirmDialog(t("placement.skipConfirm"), { text: t("placement.skipConfirmText"), ok: t("placement.skip") }))) return;
               await skipPlacement(session.skillsetId);
               setSession(null);
+              // 2.1.1: drop the test's "ready" too, or the waiting game hands over to an empty screen
+              setReadyPhase(null);
               setPhase("loading");
               setAttempt((a) => a + 1); // prepare the first lesson instead
             }}

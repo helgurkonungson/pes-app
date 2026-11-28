@@ -97,6 +97,8 @@ export const en = {
   "bg.readyTitle": "Your lesson is ready",
   "bg.readyTestTitle": "Your placement test is ready",
   "bg.readyBody": "{name}: tap to start.",
+  "bg.failedTitle": "Couldn't prepare the lesson",
+  "bg.failedBody": "{name}: tap to try again.",
   "bg.notifyMe": "Notify me when it's ready",
   "session.leaveHint": "You can leave the app: the lesson keeps being prepared, and a notification will tell you when it's ready.",
   "reminder.ask": "Remind you to study every day at 19:00?",

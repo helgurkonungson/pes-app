@@ -2,6 +2,14 @@
 
 All notable changes to Chompbook (formerly PES). Versions follow semver; every new version on a store branch becomes a GitHub Release (docs/BRANCHES.md).
 
+## 2.1.1 — 2026-11-28
+
+- **Fixed:** skipping the placement test from inside it left an empty screen; now the first lesson's preparation shows at once.
+- **Fixed:** "Your lesson is ready" could wait behind the "Alarms & reminders" settings screen until you opened the app. Notifications (and reminders) no longer ask for exact alarms.
+- **Fixed:** a lesson prepared in the background could stand still for hours behind "Preparing your lesson" on some phones (Xiaomi and others froze the app's web layer). It now keeps running, and the notification never stays longer than 20 minutes.
+- If preparing fails while you're away, a notification says so; a tap tries again.
+- Free thinking models on OpenRouter that ran out of room ("finish_reason: length") are asked to think briefly on the second try.
+
 ## 2.1.0 — 2026-11-28
 
 - **Lessons get ready in the background:** you can switch to another app while an AI lesson is being written. Chompbook keeps working (a "Preparing your lesson" notification shows it) and tells you with a notification when the lesson is ready; a tap opens it. On the loading screen, "Notify me when it's ready" lets you leave at once.

@@ -97,6 +97,8 @@ export const zh: Dict = {
   "bg.readyTitle": "课程已准备好",
   "bg.readyTestTitle": "入门测试已准备好",
   "bg.readyBody": "{name}：点按开始。",
+  "bg.failedTitle": "课程准备失败",
+  "bg.failedBody": "{name}：点按重试。",
   "bg.notifyMe": "准备好后通知我",
   "session.leaveHint": "你可以离开应用：课程会继续准备，准备好后会发送通知。",
   "reminder.ask": "每天 19:00 提醒你学习？",

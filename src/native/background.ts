@@ -23,7 +23,8 @@ let holders = 0;
 /** Keeps the app alive while long work runs (counted; returns the release function). */
 export function holdBackgroundWork(): () => void {
   holders++;
-  if (holders === 1 && Capacitor.getPlatform() === "android") {
+  // every new piece of work (re)starts it: that also restarts the service's give-up timer
+  if (Capacitor.getPlatform() === "android") {
     LessonWork.start({ title: t("bg.title"), text: t("bg.text"), channelName: t("bg.channel") }).catch(() => undefined);
   }
   let released = false;
@@ -58,7 +59,12 @@ export async function askToNotify(): Promise<boolean> {
   }
 }
 
-export async function notifyLessonReady(o: { skillsetId: string; minutes: number; name: string; test: boolean }): Promise<void> {
+/**
+ * "Your lesson is ready" — or, with `failed`, "Couldn't prepare the lesson" (a tap tries again).
+ * Shown at once and never as an exact alarm: asking for an exact alarm made the plugin open the
+ * "Alarms & reminders" settings, and the notification waited behind that screen (2.1.1).
+ */
+export async function notifyLessonReady(o: { skillsetId: string; minutes: number; name: string; test: boolean; failed?: boolean }): Promise<void> {
   if (!(await canNotify())) return;
   try {
     await LocalNotifications.cancel({ notifications: [{ id: READY_ID }] });
@@ -66,9 +72,10 @@ export async function notifyLessonReady(o: { skillsetId: string; minutes: number
       notifications: [
         {
           id: READY_ID,
-          title: t(o.test ? "bg.readyTestTitle" : "bg.readyTitle"),
-          body: t("bg.readyBody", { name: o.name }),
+          title: t(o.failed ? "bg.failedTitle" : o.test ? "bg.readyTestTitle" : "bg.readyTitle"),
+          body: t(o.failed ? "bg.failedBody" : "bg.readyBody", { name: o.name }),
           smallIcon: "ic_stat_notify",
+          isExactNotification: false,
           extra: { kind: "lesson-ready", skillsetId: o.skillsetId, minutes: o.minutes },
         },
       ],

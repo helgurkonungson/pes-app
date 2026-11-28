@@ -101,13 +101,19 @@ export function prepareSession(skillsetId: string, minutesIn: number, opts: Prep
       return job;
     })();
   if (opts.notify) {
-    void p
-      .then(async (s) => {
-        if (!nobodyWatching(skillsetId)) return;
-        const sk = await db.skillsets.get(skillsetId);
-        if (sk) await notifyLessonReady({ skillsetId, minutes: minutesIn, name: sk.name, test: s.kind !== "lesson" });
-      })
-      .catch(() => undefined);
+    const tell = async (o: { test: boolean; failed?: boolean }) => {
+      if (!nobodyWatching(skillsetId)) return;
+      const sk = await db.skillsets.get(skillsetId);
+      if (sk) await notifyLessonReady({ skillsetId, minutes: minutesIn, name: sk.name, ...o });
+    };
+    void p.then(
+      (s) => tell({ test: s.kind !== "lesson" }),
+      // 2.1.1: a lesson that failed while the learner was away said nothing until they came back
+      (e) => {
+        const aborted = opts.signal?.aborted || (e instanceof AiError && e.kind === "aborted") || (e as { name?: string })?.name === "AbortError";
+        if (!aborted && !(e instanceof CourseFinishedError)) return tell({ test: false, failed: true });
+      },
+    ).catch(() => undefined);
   }
   return p;
 }

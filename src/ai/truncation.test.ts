@@ -62,4 +62,13 @@ describe("an answer cut off at the budget (finish_reason: length) — 1.0", () =
     expect(await structured<{ a: number }>(opts)).toEqual({ a: 2 });
     expect(budgetOf(f, 1)).toBe(3000);
   });
+  it("OpenRouter: the second try asks a thinking model to think briefly (2.1.1)", async () => {
+    profile = { provider: "openrouter" };
+    const f = vi.fn(async (url: string, _init?: RequestInit) => new Response(JSON.stringify(String(url).endsWith("/key") ? { data: {} } : f.mock.calls.filter(([u]) => !String(u).endsWith("/key")).length > 1 ? good : cut), { status: 200 }));
+    vi.stubGlobal("fetch", f);
+    expect(await structured<{ a: number }>({ ...opts, model: "qwen/qwen3:free" })).toEqual({ a: 4 });
+    const bodies = f.mock.calls.filter(([u]) => !String(u).endsWith("/key")).map(([, init]) => JSON.parse(String(init?.body)));
+    expect(bodies[0].reasoning).toBeUndefined();
+    expect(bodies[1].reasoning).toEqual({ effort: "low", exclude: true });
+  });
 });

@@ -222,7 +222,7 @@ export async function compatStructured<T>(
   id: ProviderId,
   key: string,
   cfg: Cfg,
-  opts: { model: string; system: string; prompt: string; tool: ToolDef; maxTokens: number; signal?: AbortSignal; onUsage?: (u: TokenUsage) => void },
+  opts: { model: string; system: string; prompt: string; tool: ToolDef; maxTokens: number; signal?: AbortSignal; onUsage?: (u: TokenUsage) => void; afterCut?: boolean },
 ): Promise<T> {
   if (id === "yandex" && !cfg.yandexFolder?.trim()) throw new AiError("Yandex folder id is missing.", "auth");
   if (id === "custom" && !baseUrl(id, cfg)) throw new AiError("Custom server address is missing.", "no-key");
@@ -251,6 +251,10 @@ export async function compatStructured<T>(
   else body.max_tokens = Math.min(opts.maxTokens, 16000);
   // Gemini thinks at full depth by default: slow, token-hungry, and long requests end in 5xx/timeouts
   if (id === "gemini" && isGeminiThinking(opts.model)) body.reasoning_effort = "low";
+  // 2.1.1: free thinking models on OpenRouter spend the whole budget thinking ("finish_reason: length");
+  // the second try asks them to think briefly (models that don't think ignore it)
+  // (not Claude: there it would switch thinking on)
+  if (id === "openrouter" && opts.afterCut && !/^anthropic\//i.test(opts.model)) body.reasoning = { effort: "low", exclude: true };
   const url = `${baseUrl(id, cfg)}/chat/completions`;
   const postOnce = () =>
     id === "gemini" ? geminiPost(key, body, opts.signal) : http(url, { method: "POST", headers: headers(id, key, cfg), body, signal: opts.signal, timeoutMs: id === "custom" ? 600_000 : undefined });

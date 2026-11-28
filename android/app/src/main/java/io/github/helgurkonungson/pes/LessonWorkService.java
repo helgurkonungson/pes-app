@@ -8,7 +8,9 @@ import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 
@@ -26,6 +28,11 @@ public class LessonWorkService extends Service {
     static final String EXTRA_TITLE = "title";
     static final String EXTRA_TEXT = "text";
     static final String EXTRA_CHANNEL_NAME = "channelName";
+    /** No lesson takes this long; if the web layer never says "done", don't hang in the shade (2.1.1). */
+    static final long MAX_RUN_MS = 20 * 60 * 1000L;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable giveUp = this::stopSelf;
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -58,7 +65,15 @@ public class LessonWorkService extends Service {
             // not allowed right now (e.g. started from the background): the lesson still resumes on return
             stopSelf();
         }
+        handler.removeCallbacks(giveUp);
+        handler.postDelayed(giveUp, MAX_RUN_MS);
         return START_NOT_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        handler.removeCallbacks(giveUp);
+        super.onDestroy();
     }
 
     /** Android 15+: dataSync has a daily time limit; a lesson never needs that long, but stop cleanly. */

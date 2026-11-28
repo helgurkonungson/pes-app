@@ -97,6 +97,8 @@ export const tr: Dict = {
   "bg.readyTitle": "Dersin hazır",
   "bg.readyTestTitle": "Seviye testin hazır",
   "bg.readyBody": "{name}: başlamak için dokun.",
+  "bg.failedTitle": "Ders hazırlanamadı",
+  "bg.failedBody": "{name}: tekrar denemek için dokun.",
   "bg.notifyMe": "Hazır olunca bildir",
   "session.leaveHint": "Uygulamadan çıkabilirsin: ders hazırlanmaya devam eder ve hazır olunca bir bildirim gelir.",
   "reminder.ask": "Her gün saat 19:00'da çalışmayı hatırlatalım mı?",
