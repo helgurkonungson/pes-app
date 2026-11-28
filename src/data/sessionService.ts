@@ -21,7 +21,7 @@ import { asReviewQuestions, dueCards, isCheckpoint, testCards } from "../core/sr
 import { localDay } from "../core/dates";
 import type { Chunk, LessonContent, LessonDraft, Mcq, Session, Skillset } from "../core/types";
 import { t } from "../i18n";
-import { holdBackgroundWork, notifyLessonReady } from "../native/background";
+import { clearLessonReady, holdBackgroundWork, notifyLessonReady, notifyLessonRetrying } from "../native/background";
 import { db, getProfile } from "./db";
 import { doneCourseLessonIds, findReadySession, lastDoneLesson, nextSessionNumber, openAnswerGaps, recentMistakes, saveSession, skillsetCards, skillsetChunks, skipPlacement } from "./repo";
 
@@ -66,6 +66,8 @@ const watching = new Map<string, number>();
 /** The loading screen of a skillset is open (returns the function to call when it closes). */
 export function watchPreparation(skillsetId: string): () => void {
   watching.set(skillsetId, (watching.get(skillsetId) ?? 0) + 1);
+  // the learner is looking now: their screen prepares (and shows errors) from here on
+  retries.get(skillsetId)?.abort();
   let done = false;
   return () => {
     if (done) return;
@@ -74,6 +76,25 @@ export function watchPreparation(skillsetId: string): () => void {
     if (n > 0) watching.set(skillsetId, n);
     else watching.delete(skillsetId);
   };
+}
+
+/** Every running preparation, by skillset: what "Stop" stops. */
+const stoppable = new Map<string, Set<AbortController>>();
+/** Automatic retries of a preparation that failed with nobody watching (2.1.2), by skillset: their waits. */
+const retries = new Map<string, AbortController>();
+
+/** Pauses between automatic retries: after the 1st, 2nd, 3rd, 4th failure; then it gives up. */
+export const RETRY_PAUSES_MS = [15_000, 60_000, 180_000, 600_000];
+
+/**
+ * Stops preparing (2.1.2): the running AI work, the lesson's background writer and the automatic
+ * retries — of one skillset, or of all ("Stop" in the notification). What is saved stays saved.
+ */
+export function stopPreparation(skillsetId?: string): void {
+  for (const [id, set] of stoppable) if (!skillsetId || id === skillsetId) for (const c of set) c.abort();
+  for (const [id, c] of retries) if (!skillsetId || id === skillsetId) c.abort();
+  for (const c of writerStops.values()) if (!skillsetId) c.abort();
+  if (skillsetId) for (const [sid, c] of writerStops) if (writerSkillset.get(sid) === skillsetId) c.abort();
 }
 
 const nobodyWatching = (skillsetId: string) => !watching.has(skillsetId) || (typeof document !== "undefined" && document.visibilityState === "hidden");
@@ -92,9 +113,18 @@ export function prepareSession(skillsetId: string, minutesIn: number, opts: Prep
       const release = opts.offline ? () => undefined : holdBackgroundWork();
       // a first lesson still being written ahead of the placement test: let it get saved first
       const ahead = opts.ahead ? undefined : [...inflight].find(([k]) => k.startsWith(`${skillsetId}:`) && k.endsWith(":ahead"))?.[1];
-      const run = () => doPrepare(skillsetId, minutesIn, opts);
+      // its own stop, tied to the caller's: "Stop" in the notification reaches every preparation
+      const stop = new AbortController();
+      if (opts.signal?.aborted) stop.abort();
+      opts.signal?.addEventListener("abort", () => stop.abort(), { once: true });
+      const set = stoppable.get(skillsetId) ?? new Set<AbortController>();
+      set.add(stop);
+      stoppable.set(skillsetId, set);
+      const run = () => (stop.signal.aborted ? Promise.reject(new AiError("Stopped.", "aborted")) : doPrepare(skillsetId, minutesIn, { ...opts, signal: stop.signal }));
       const job = (ahead ? ahead.then(run, run) : run()).finally(() => {
         inflight.delete(key);
+        set.delete(stop);
+        if (!set.size) stoppable.delete(skillsetId);
         release();
       });
       inflight.set(key, job);
@@ -108,14 +138,73 @@ export function prepareSession(skillsetId: string, minutesIn: number, opts: Prep
     };
     void p.then(
       (s) => tell({ test: s.kind !== "lesson" }),
-      // 2.1.1: a lesson that failed while the learner was away said nothing until they came back
+      // 2.1.2: a preparation that failed while the learner was away is tried again by itself
       (e) => {
-        const aborted = opts.signal?.aborted || (e instanceof AiError && e.kind === "aborted") || (e as { name?: string })?.name === "AbortError";
-        if (!aborted && !(e instanceof CourseFinishedError)) return tell({ test: false, failed: true });
+        if (opts.signal?.aborted || !retryable(e) || !nobodyWatching(skillsetId)) return;
+        return retryInBackground(skillsetId, minutesIn, 1);
       },
     ).catch(() => undefined);
   }
   return p;
+}
+
+/** Worth trying again by itself: not stopped, not "no key / no credits / key rejected", not the course's end. */
+function retryable(e: unknown): boolean {
+  if (e instanceof CourseFinishedError) return false;
+  if ((e as { name?: string })?.name === "AbortError") return false;
+  if (e instanceof AiError) return e.kind !== "aborted" && !isBlocking(e.kind);
+  return true;
+}
+
+/**
+ * Tries a failed preparation again while nobody watches (2.1.2): after the 2nd failure in a row the
+ * learner is told ("trying again", with Stop); the attempts go on with longer pauses; when they run
+ * out, "Couldn't prepare the lesson". Stopped by "Stop", by the learner opening the lesson screen
+ * (it takes over), or by an error that another try can't fix.
+ */
+async function retryInBackground(skillsetId: string, minutes: number, failures: number): Promise<void> {
+  retries.get(skillsetId)?.abort();
+  const wait = new AbortController();
+  retries.set(skillsetId, wait);
+  const release = holdBackgroundWork(); // keeps the app alive through the pauses too
+  const sk = await db.skillsets.get(skillsetId);
+  const name = sk?.name ?? "";
+  try {
+    for (let n = failures; ; n++) {
+      if (n >= 2) await notifyLessonRetrying({ skillsetId, minutes, name, attempt: n + 1 });
+      const pauseMs = RETRY_PAUSES_MS[n - 1];
+      if (pauseMs === undefined) {
+        await notifyLessonReady({ skillsetId, minutes, name, test: false, failed: true });
+        return;
+      }
+      await sleep(pauseMs, wait.signal);
+      if (wait.signal.aborted) return;
+      try {
+        const s = await prepareSession(skillsetId, minutes, { signal: wait.signal });
+        if (nobodyWatching(skillsetId)) await notifyLessonReady({ skillsetId, minutes, name, test: s.kind !== "lesson" });
+        else clearLessonReady();
+        return;
+      } catch (e) {
+        if (wait.signal.aborted || !retryable(e)) {
+          if (!wait.signal.aborted && nobodyWatching(skillsetId)) await notifyLessonReady({ skillsetId, minutes, name, test: false, failed: true });
+          return;
+        }
+      }
+    }
+  } finally {
+    if (retries.get(skillsetId) === wait) retries.delete(skillsetId);
+    if (wait.signal.aborted) clearLessonReady();
+    release();
+  }
+}
+
+/** A pause that ends early when stopped. */
+function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal.aborted) return resolve();
+    const tm = setTimeout(resolve, ms);
+    signal.addEventListener("abort", () => (clearTimeout(tm), resolve()), { once: true });
+  });
 }
 
 function baseSession(skillsetId: string, kind: Session["kind"], number: number, minutes: number): Session {
@@ -315,6 +404,8 @@ interface WriterInputs {
 const writers = new Map<string, Promise<void>>();
 /** Stops a background writer (its lesson was dropped). */
 const writerStops = new Map<string, AbortController>();
+/** The skillset of each background writer (for "Stop" on one skillset). */
+const writerSkillset = new Map<string, string>();
 
 export function isWriting(sessionId: string): boolean {
   return writers.has(sessionId) || resuming.has(sessionId);
@@ -337,6 +428,7 @@ async function writeAiLesson(
   // the screen's cancel button stops writing only until the lesson can start
   const inner = new AbortController();
   writerStops.set(base.id, inner);
+  writerSkillset.set(base.id, base.skillsetId);
   let started = existing;
   opts.signal?.addEventListener("abort", () => {
     if (!started) inner.abort();
@@ -401,7 +493,10 @@ async function writeAiLesson(
       release();
       if (writers.get(base.id) === entry) {
         writers.delete(base.id);
-        if (writerStops.get(base.id) === inner) writerStops.delete(base.id);
+        if (writerStops.get(base.id) === inner) {
+          writerStops.delete(base.id);
+          writerSkillset.delete(base.id);
+        }
       }
     });
   });

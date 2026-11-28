@@ -2,7 +2,8 @@ import { applyTheme } from "./theme";
 import { autoSendLogs } from "../data/logSend";
 import { retryUnsent } from "../data/reports";
 import { scheduleReminders } from "../native/reminders";
-import { onLessonReadyTap } from "../native/background";
+import { onLessonNotifications } from "../native/background";
+import { stopPreparation } from "../data/sessionService";
 import { settleStreakNow } from "../data/repo";
 import { refreshHomeWidget, syncLanguageWithAndroid } from "../data/androidSync";
 import { predictiveBackDevice, setBackHandled } from "../native/androidFeatures";
@@ -121,15 +122,18 @@ export function App() {
     if (ready && profile) void syncLanguageWithAndroid();
   }, [ready, uiLanguage, !!profile]);
 
-  // "Your lesson is ready" (2.1.0): open that skillset's lesson
+  // "Your lesson is ready" (2.1.0): open that skillset's lesson; Stop (2.1.2): stop preparing
   useEffect(
     () =>
-      onLessonReadyTap((skillsetId, minutes) => {
-        const nav = useNav.getState();
-        const top = nav.stack[nav.stack.length - 1];
-        if (top?.name === "session" && top.skillsetId === skillsetId) return;
-        nav.push({ name: "session", skillsetId, minutes });
-      }),
+      onLessonNotifications(
+        (skillsetId, minutes) => {
+          const nav = useNav.getState();
+          const top = nav.stack[nav.stack.length - 1];
+          if (top?.name === "session" && top.skillsetId === skillsetId) return;
+          nav.push({ name: "session", skillsetId, minutes });
+        },
+        (skillsetId) => stopPreparation(skillsetId),
+      ),
     [],
   );
 

@@ -2,6 +2,11 @@
 
 All notable changes to Chompbook (formerly PES). Versions follow semver; every new version on a store branch becomes a GitHub Release (docs/BRANCHES.md).
 
+## 2.1.2 — 2026-11-28
+
+- **A lesson that failed in the background is tried again by itself.** If the second try fails too, a notification says "trying again" (a tap opens the lesson), and the tries go on with longer pauses (5 in all); only then "Couldn't prepare the lesson". Errors another try can't fix (no key, no credits) are not retried.
+- **Stop at any time:** "Stop" in the "Preparing your lesson" and "trying again" notifications, or the close button on the loading screen, stops the preparation and the retries.
+
 ## 2.1.1 — 2026-11-28
 
 - **Fixed:** skipping the placement test from inside it left an empty screen; now the first lesson's preparation shows at once.

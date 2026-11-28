@@ -28,6 +28,9 @@ public class LessonWorkService extends Service {
     static final String EXTRA_TITLE = "title";
     static final String EXTRA_TEXT = "text";
     static final String EXTRA_CHANNEL_NAME = "channelName";
+    static final String EXTRA_STOP_LABEL = "stopLabel";
+    /** "Stop" on the notification (2.1.2): the web layer stops preparing, the service goes. */
+    static final String ACTION_STOP = "io.github.helgurkonungson.pes.LESSON_WORK_STOP";
     /** No lesson takes this long; if the web layer never says "done", don't hang in the shade (2.1.1). */
     static final long MAX_RUN_MS = 20 * 60 * 1000L;
 
@@ -36,6 +39,13 @@ public class LessonWorkService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            LessonWorkPlugin.emitStop();
+            handler.removeCallbacks(giveUp);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        String stopLabel = intent != null ? intent.getStringExtra(EXTRA_STOP_LABEL) : null;
         String title = intent != null ? intent.getStringExtra(EXTRA_TITLE) : null;
         String text = intent != null ? intent.getStringExtra(EXTRA_TEXT) : null;
         String channelName = intent != null ? intent.getStringExtra(EXTRA_CHANNEL_NAME) : null;
@@ -47,11 +57,13 @@ public class LessonWorkService extends Service {
         }
         Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent tap = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, LessonWorkService.class).setAction(ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_notify)
             .setContentTitle(title != null ? title : "Chompbook")
             .setContentText(text)
             .setContentIntent(tap)
+            .addAction(0, stopLabel != null ? stopLabel : "Stop", stop)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
