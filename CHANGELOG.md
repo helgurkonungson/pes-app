@@ -2,6 +2,10 @@
 
 All notable changes to Chompbook (formerly PES). Versions follow semver; every new version on a store branch becomes a GitHub Release (docs/BRANCHES.md).
 
+## 2.2.1 — 2026-12-29
+
+- **New support address:** lesson reports and the error log now go to garageclubgames@yandex.ru.
+
 ## 2.2.0 — 2026-12-29
 
 - **Chompbook is completely free now.** The Chompbook Pro subscription is no longer sold and its screens are gone. Lessons without AI, the free courses and AI with your own free key work as before.
