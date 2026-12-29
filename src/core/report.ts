@@ -87,8 +87,8 @@ export function reportsToText(reports: LessonReport[]): string {
     .join("\n\n");
 }
 
-/** Developer address for lesson reports (support@ on the app's site; a build may override it). */
-export const DEFAULT_REPORT_EMAIL = "support@garageclubgames.ru";
+/** Developer address for lesson reports (a mailbox in Russia, no forwarding; a build may override it). */
+export const DEFAULT_REPORT_EMAIL = "garageclubgames@yandex.ru";
 /** Mail apps cut very long mailto links: the body is kept under this many characters. */
 export const MAILTO_BODY_MAX = 6000;
 

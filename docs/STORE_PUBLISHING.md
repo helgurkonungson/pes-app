@@ -1,6 +1,6 @@
 # Публикация: аудитория, возраст, фичеринг
 
-> **С версии 2.2.0 (29.12.2026, ADR-045):** Pro не продается, своих серверов нет, жалобы и журнал ошибок уходят только письмом, которое отправляет сам пользователь. Политика – https://garageclubgames.ru/chompbook/privacy/ (EN), https://garageclubgames.ru/chompbook/ru/privacy/ (RU), удаление данных – https://garageclubgames.ru/chompbook/delete-data/, почта – support@garageclubgames.ru. Все, что ниже про chompbook.online, RevenueCat и сервер Chompbook AI, относится к старым версиям.
+> **С версии 2.2.0 (29.12.2026, ADR-045):** Pro не продается, своих серверов нет, жалобы и журнал ошибок уходят только письмом, которое отправляет сам пользователь. Политика – https://garageclubgames.ru/chompbook/privacy/ (EN), https://garageclubgames.ru/chompbook/ru/privacy/ (RU), удаление данных – https://garageclubgames.ru/chompbook/delete-data/, почта – garageclubgames@yandex.ru (в 2.2.0 и раньше – support@garageclubgames.ru). Все, что ниже про chompbook.online, RevenueCat и сервер Chompbook AI, относится к старым версиям.
 
 Цель — максимально широкая аудитория и право на редакционные подборки (featuring) в Google Play и App Store. Я не юрист: проверьте раздел о возрасте с юристом перед публикацией.
 

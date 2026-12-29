@@ -1,7 +1,7 @@
 /**
  * Lesson reports: saved on the phone first (never lost), then delivered to the developer —
  * silently to the report endpoint when the build has one (VITE_REPORT_URL), otherwise as a
- * ready e-mail to support@garageclubgames.ru that the learner sends from their mail app.
+ * ready e-mail to garageclubgames@yandex.ru that the learner sends from their mail app.
  */
 import { nowIso } from "../core/ids";
 import { DEFAULT_REPORT_EMAIL, reportMailto, reportsToText } from "../core/report";
