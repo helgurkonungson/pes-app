@@ -20,18 +20,13 @@ import { useProfile } from "../data/hooks";
 import { type Key, locale, useLang, useT } from "../i18n";
 import { useNav } from "../nav/store";
 import { buy, fetchUsage, loadPlans, proPurchasable, restore, usePro } from "../pro/purchases";
-import { APP_ID, PLAY_URL, SITE_URL as SITE, STORE } from "../build";
+import { APP_ID, legalUrl, PLAY_URL, SITE_URL as SITE, STORE } from "../build";
 
 const galaxy = STORE === "galaxy";
 const ru = STORE === "rustore";
 const LOAD_FAILED: Key = galaxy ? "pro.loadFailedGalaxy" : ru ? "pro.loadFailedRuStore" : "pro.loadFailed";
 const LEGAL_CANCEL: Key = galaxy ? "pro.legalCancelGalaxy" : ru ? "pro.legalCancelRuStore" : "pro.legalCancel";
 
-function legalUrl(page: "terms" | "privacy", lang: string): string {
-  // RuStore: the subscription offer and the 152-FZ policy (site/gen/docs/cis.mjs), Russian only
-  if (ru) return `${SITE}/cis/${page === "terms" ? "offer" : "privacy"}/`;
-  return `${SITE}/${page}/${lang === "ru" ? "ru/" : ""}`;
-}
 
 export function Pro() {
   const t = useT();
@@ -256,7 +251,7 @@ export function Pro() {
                   <label className="check-row small" data-testid="pro-consent">
                     <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                     <span>
-                      {t("pro.consentCis")} <ExtLink href={`${SITE}/cis/consent/`}>{t("pro.consentDoc")}</ExtLink>
+                      {t("pro.consentCis")} <ExtLink href={`${SITE}/ru/privacy/`}>{t("pro.consentDoc")}</ExtLink>
                     </span>
                   </label>
                 )}

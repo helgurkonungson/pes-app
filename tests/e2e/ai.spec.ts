@@ -701,7 +701,7 @@ test.describe("OpenRouter in one tap (Russia)", () => {
     expect(auth.searchParams.get("code_challenge_method")).toBe("S256");
     expect(auth.searchParams.get("code_challenge")).toMatch(/^[A-Za-z0-9_-]{43}$/);
     const callback = new URL(auth.searchParams.get("callback_url") ?? "");
-    expect(callback.origin + callback.pathname).toBe("https://chompbook.online/oauth/openrouter/");
+    expect(callback.origin + callback.pathname).toBe("https://garageclubgames.ru/chompbook/oauth/openrouter/");
     await expect(dialog.getByText(/Завершите вход на странице OpenRouter/)).toBeVisible();
     // a link with a foreign state is refused
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pes:deeplink", { detail: "online.chompbook.app://oauth/openrouter?code=evil&state=forged" })));

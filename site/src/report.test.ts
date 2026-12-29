@@ -80,7 +80,7 @@ describe("report endpoint: worker", () => {
     const { db, rows } = fakeDb();
     const tg = vi.fn(async () => new Response("{}"));
     const c = ctx();
-    const env: Env = { ASSETS: { fetch: async () => new Response("site") }, DB: db, TG_BOT_TOKEN: "t", TG_CHAT_ID: "42" };
+    const env: Env = { DB: db, TG_BOT_TOKEN: "t", TG_CHAT_ID: "42" };
     const res = await handleReport(post({ app: "chompbook", reports: [lesson], logs }), env, c, tg as unknown as typeof fetch);
     expect(res.status).toBe(200);
     expect(res.headers.get("access-control-allow-origin")).toBe("https://localhost");
@@ -94,19 +94,33 @@ describe("report endpoint: worker", () => {
   });
 
   it("answers the CORS preflight, rate limits and refuses when not configured", async () => {
-    const env: Env = { ASSETS: { fetch: async () => new Response("site") }, DB: fakeDb().db, LIMIT: { limit: async () => ({ success: false }) } };
+    const env: Env = { DB: fakeDb().db, LIMIT: { limit: async () => ({ success: false }) } };
     const pre = await handleReport(new Request("https://chompbook.online/api/report", { method: "OPTIONS", headers: { origin: "https://localhost" } }), env, ctx());
     expect(pre.status).toBe(204);
     expect(pre.headers.get("access-control-allow-headers")).toBe("content-type");
     expect((await handleReport(post({ app: "chompbook", logs }), env, ctx())).status).toBe(429);
-    expect((await handleReport(post({ app: "chompbook", logs }), { ASSETS: env.ASSETS }, ctx())).status).toBe(503);
+    expect((await handleReport(post({ app: "chompbook", logs }), {}, ctx())).status).toBe(503);
     expect((await handleReport(post("{"), { ...env, LIMIT: undefined }, ctx())).status).toBe(400);
   });
 
-  it("everything else is the static site", async () => {
-    const env: Env = { ASSETS: { fetch: async () => new Response("site") } };
-    expect(await (await worker.fetch(new Request("https://chompbook.online/privacy/"), env, ctx())).text()).toBe("site");
-    expect((await worker.fetch(new Request("https://chompbook.online/api/other"), env, ctx())).status).toBe(404);
+  it("the site is closed: pages redirect to garageclubgames.ru, the endpoint is gone", async () => {
+    const to = async (path: string) => {
+      const r = await worker.fetch(new Request(`https://chompbook.online${path}`));
+      expect(r.status).toBe(302);
+      return r.headers.get("location");
+    };
+    const base = "https://garageclubgames.ru/chompbook/";
+    expect(await to("/")).toBe(base);
+    expect(await to("/de/courses/")).toBe(base);
+    expect(await to("/privacy/")).toBe(`${base}privacy/`);
+    expect(await to("/privacy/ru/")).toBe(`${base}ru/privacy/`);
+    expect(await to("/ru/terms/")).toBe(`${base}ru/terms/`);
+    expect(await to("/cis/privacy/")).toBe(`${base}ru/privacy/`);
+    expect(await to("/cis/offer/")).toBe(`${base}ru/terms/`);
+    expect(await to("/delete-data/")).toBe(`${base}delete-data/`);
+    // the sign-in of app versions before 2.2.0 keeps its code
+    expect(await to("/oauth/openrouter/?state=S&code=C")).toBe(`${base}oauth/openrouter/?state=S&code=C`);
+    expect((await worker.fetch(post({ app: "chompbook", logs }))).status).toBe(410);
   });
 });
 

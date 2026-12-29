@@ -32,7 +32,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- The OpenRouter sign-in returns here (chompbook.online/oauth/openrouter/ opens this link). -->
+            <!-- The OpenRouter sign-in returns here (garageclubgames.ru/chompbook/oauth/openrouter/ opens this link). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

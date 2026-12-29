@@ -1,6 +1,6 @@
 /**
  * OpenRouter in one tap (ADR-028): OAuth with PKCE. The learner signs in (Google, GitHub or
- * e-mail) on openrouter.ai, OpenRouter sends a one-time code to chompbook.online/oauth/openrouter/,
+ * e-mail) on openrouter.ai, OpenRouter sends a one-time code to garageclubgames.ru/chompbook/oauth/openrouter/,
  * that page hands it to the app by a deep link, and the app swaps the code for the learner's own
  * key. No developer secret is involved; the verifier never leaves the phone.
  * https://openrouter.ai/docs/use-cases/oauth-pkce

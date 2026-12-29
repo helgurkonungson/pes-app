@@ -161,22 +161,8 @@ jobs:
           # Gemini isn't offered in Russia and Belarus (ADR-042).
           VITE_GOOGLE_WEB_CLIENT_ID: ${{ env.STORE != 'rustore' && vars.GOOGLE_WEB_CLIENT_ID || '' }}
           VITE_GOOGLE_IOS_CLIENT_ID: ${{ env.STORE != 'rustore' && vars.GOOGLE_IOS_CLIENT_ID || '' }}
-          # "Report this lesson" (ADR-025): HTTPS endpoint receiving JSON reports, and the e-mail for
-          # reports shared by hand. Not secrets; empty = reports are shared through the share sheet.
-          # The RuStore build shares by hand: its documents (152-FZ) ask for a consent before we receive any.
-          VITE_REPORT_URL: ${{ env.STORE != 'rustore' && vars.REPORT_URL || '' }}
-          VITE_REPORT_EMAIL: ${{ vars.REPORT_EMAIL }}
-          # Chompbook Pro (ADR-037): RevenueCat public SDK key (public by design; empty = Pro can't be
-          # bought in this build) and, optionally, another Chompbook AI server URL.
-          VITE_REVENUECAT_ANDROID_KEY: ${{ vars.REVENUECAT_ANDROID_KEY }}
-          # Galaxy Store build: its RevenueCat key; GALAXY_BILLING=test = Samsung IAP test mode
-          # (leave empty for builds sent to Samsung)
-          VITE_REVENUECAT_GALAXY_KEY: ${{ vars.REVENUECAT_GALAXY_KEY }}
-          VITE_GALAXY_BILLING: ${{ vars.GALAXY_BILLING }}
-          # RuStore build: the app id from RuStore Console (console.rustore.ru/apps/2063793007, not a secret)
-          # turns on Pro through RuStore Pay (ADR-042); a RUSTORE_APP_ID variable overrides it
-          VITE_RUSTORE_APP_ID: ${{ vars.RUSTORE_APP_ID || '2063793007' }}
-          VITE_PRO_API: ${{ vars.PRO_API }}
+          # No VITE_REPORT_URL, RevenueCat keys, VITE_RUSTORE_APP_ID or PRO_API since 2.2.0 (ADR-045): Pro isn't sold and
+          # lesson reports go by e-mail. The repository variables with these names are ignored.
 
       - name: Sync Capacitor
         run: npx cap sync android

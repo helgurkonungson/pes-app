@@ -193,7 +193,7 @@ export function App() {
     const handle = (url: string) => void import("../ai/openrouterConnect").then((m) => m.handleOpenRouterCallback(url));
     const onEvent = (e: Event) => handle(String((e as CustomEvent<string>).detail));
     const onMessage = (e: MessageEvent) => {
-      if (e.origin === SITE_URL && (e.data as { type?: string } | null)?.type === "pes-oauth") handle(String((e.data as { url: unknown }).url));
+      if (e.origin === new URL(SITE_URL).origin && (e.data as { type?: string } | null)?.type === "pes-oauth") handle(String((e.data as { url: unknown }).url));
     };
     window.addEventListener("pes:deeplink", onEvent);
     window.addEventListener("message", onMessage);

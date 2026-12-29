@@ -54,17 +54,14 @@ async function mockPro(page: Page, mode: ProMode = "ok"): Promise<{ auth: string
 }
 
 test.describe("Chompbook Pro", () => {
-  test("not sold outside Google Play: Settings shows it isn't active and where to get it", async ({ page }) => {
+  test("not sold (2.2.0): Settings doesn't mention Pro, in the rows or in the provider picker", async ({ page }) => {
     await mockApis(page);
     await onboard(page);
     await page.getByRole("navigation").getByRole("button", { name: "Настройки" }).click();
-    const row = page.locator(".menu-row", { hasText: "Chompbook Pro" });
-    await expect(row).toContainText("Не оформлена");
-    await row.click();
-    await expect(page.getByRole("heading", { name: "Chompbook Pro" })).toBeVisible();
-    await expect(page.getByText("Около 10 ИИ-уроков в день (в бесплатный период — около 3)")).toBeVisible();
-    await expect(page.getByTestId("pro-play-only")).toContainText("Google Play");
-    await expect(btn(page, "Открыть в Google Play")).toBeVisible();
+    await expect(page.locator(".menu-row", { hasText: "Политика конфиденциальности" })).toBeVisible();
+    await page.locator(".menu-row", { hasText: "Провайдер ИИ" }).click();
+    await expect(page.getByRole("dialog").getByRole("radio")).toHaveCount(3);
+    await expect(page.getByText(/Chompbook (Pro|AI)/)).toHaveCount(0);
   });
 
   test("active Pro: lessons are written by Chompbook AI with the Pro id, no key or model to set, today's allowance shown", async ({ page }) => {

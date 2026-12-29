@@ -28,16 +28,18 @@ export const STORE: StoreId = STORES.includes(import.meta.env.VITE_STORE as Stor
 export const RUSTORE_URL = `https://www.rustore.ru/catalog/app/${APP_ID}`;
 /** The app's page in the store this build came from. */
 export const STORE_URL: string = STORE === "galaxy" ? `https://galaxystore.samsung.com/detail/${APP_ID}` : STORE === "rustore" ? RUSTORE_URL : PLAY_URL;
-/** Our site: privacy policy, OAuth callback pages, report endpoint. */
-export const SITE_URL = "https://chompbook.online";
+/** Our site (ADR-045): the app's page with its documents and the OpenRouter return page. No trailing slash. */
+export const SITE_URL = "https://garageclubgames.ru/chompbook";
+/** Privacy policy / terms of use on our site, in Russian for the Russian interface. */
+export const legalUrl = (page: "privacy" | "terms", lang: string): string => `${SITE_URL}/${lang === "ru" ? "ru/" : ""}${page}/`;
 
 
-/** The developer's report endpoint (chompbook.online/api/report, ADR-025/033); empty = reports are shared by hand. */
+/** The developer's report endpoint (ADR-025/033); empty = reports are shared by hand. Empty in all store builds since 2.2.0 (ADR-045). */
 export const REPORT_URL: string = import.meta.env.VITE_REPORT_URL ?? "";
 /** Recipient for reports shared by hand; empty = the default support address. */
 export const REPORT_EMAIL_OVERRIDE: string = import.meta.env.VITE_REPORT_EMAIL ?? "";
 
-/** RevenueCat public SDK key for Android (Chompbook Pro purchases, ADR-037); public by design. Empty = Pro can't be bought in this build. */
+/** RevenueCat public SDK key for Android (Chompbook Pro purchases, ADR-037); public by design. Empty = Pro can't be bought in this build and isn't shown (all builds since 2.2.0, ADR-045). */
 export const REVENUECAT_ANDROID_KEY: string = import.meta.env.VITE_REVENUECAT_ANDROID_KEY ?? "";
 /** RevenueCat public SDK key of the Galaxy Store app (ADR-041); public by design. */
 export const REVENUECAT_GALAXY_KEY: string = import.meta.env.VITE_REVENUECAT_GALAXY_KEY ?? "";

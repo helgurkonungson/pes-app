@@ -75,7 +75,7 @@ test.describe("built-in courses (ADR-031)", () => {
 });
 
 test.describe("own skill path from the tutorial", () => {
-  test("how-to → connect AI → free AI with its catches; back works; Pro says where it is sold", async ({ page }) => {
+  test("how-to → connect AI → free AI with its catches; back works; Pro is not offered", async ({ page }) => {
     await mockApis(page);
     await toStartStep(page);
     const tut = page.locator(".tutorial");
@@ -92,11 +92,8 @@ test.describe("own skill path from the tutorial", () => {
     await expect(page.getByRole("dialog", { name: "Бесплатный ИИ" })).toBeVisible(); // the free-AI sheet, above the tutorial
     await page.getByRole("dialog", { name: "Бесплатный ИИ" }).getByRole("button", { name: "Закрыть" }).click();
     await tut.getByRole("button", { name: "Назад" }).click();
-    await page.getByTestId("own-pro").click();
-    await expect(page.locator(".tutorial")).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Chompbook Pro" })).toBeVisible();
-    await expect(page.getByTestId("pro-play-only")).toContainText("Google Play"); // the web/GitHub build doesn't sell Pro
-    await expect(btn(page, "Открыть в Google Play")).toBeVisible();
+    await expect(page.getByTestId("own-key")).toBeVisible();
+    await expect(page.getByTestId("own-pro")).toHaveCount(0); // Pro isn't sold since 2.2.0
   });
 
   test("own key explains the token and opens Settings at the provider picker", async ({ page }) => {

@@ -18,6 +18,7 @@ import { useProfile } from "../data/hooks";
 import { type Key, useT } from "../i18n";
 import { useSettingsIntent } from "../nav/intent";
 import { onBack, useNav } from "../nav/store";
+import { proPurchasable } from "../pro/purchases";
 import { BuiltinCourseList, useOpenBuiltin } from "./BuiltinCourses";
 import { FreeAiSheet } from "./FreeAi";
 import { toast } from "./ui";
@@ -264,7 +265,7 @@ function OwnPage(p: {
           <h1 className="display">{t("ownai.title")}</h1>
           <p className="muted">{t("ownai.lead")}</p>
           {option(<Sparkles size={20} />, "ownai.free", "ownai.freeHint", () => p.onPage("free"), "own-free")}
-          {option(<Crown size={20} />, "ownai.pro", "ownai.proHint", p.onPro, "own-pro")}
+          {proPurchasable() && option(<Crown size={20} />, "ownai.pro", "ownai.proHint", p.onPro, "own-pro")}
           {option(<KeyRound size={20} />, "ownai.key", "ownai.keyHint", () => p.onPage("key"), "own-key")}
           <button className="btn ghost block small" onClick={p.onCreate}>
             {t("ownai.skip")}

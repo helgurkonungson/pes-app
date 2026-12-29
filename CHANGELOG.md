@@ -2,6 +2,12 @@
 
 All notable changes to Chompbook (formerly PES). Versions follow semver; every new version on a store branch becomes a GitHub Release (docs/BRANCHES.md).
 
+## 2.2.0 — 2026-12-29
+
+- **Chompbook is completely free now.** The Chompbook Pro subscription is no longer sold and its screens are gone. Lessons without AI, the free courses and AI with your own free key work as before.
+- **Reports go by e-mail.** "Report this lesson" and "Send to the developer" open your mail or sharing app with the text ready; the app no longer sends anything to our server.
+- **New address:** the privacy policy, terms and support moved to garageclubgames.ru. Links to the policy and the terms are in Settings → About.
+
 ## 2.1.2 — 2026-11-28
 
 - **A lesson that failed in the background is tried again by itself.** If the second try fails too, a notification says "trying again" (a tap opens the lesson), and the tries go on with longer pauses (5 in all); only then "Couldn't prepare the lesson". Errors another try can't fix (no key, no credits) are not retried.

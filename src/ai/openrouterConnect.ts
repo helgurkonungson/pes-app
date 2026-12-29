@@ -65,5 +65,5 @@ export async function handleOpenRouterCallback(url: string): Promise<boolean> {
 /** A sign-in was started less than 10 minutes ago (the sheet shows "waiting" after a restart). */
 export const openRouterPending = () => loadPending() !== null;
 
-/** Web only: the callback page on chompbook.online posts the URL back to the app window. */
-export const CALLBACK_ORIGIN = SITE_URL;
+/** Web only: the callback page on our site posts the URL back to the app window. */
+export const CALLBACK_ORIGIN = new URL(SITE_URL).origin;
