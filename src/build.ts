@@ -14,16 +14,18 @@ export const APP_REPO: string = __APP_REPO__;
 export const APP_ID = "online.chompbook.app";
 /** The app's Google Play page. */
 export const PLAY_URL = `https://play.google.com/store/apps/details?id=${APP_ID}`;
-/** Our site: privacy policy, OAuth callback pages, report endpoint. */
-export const SITE_URL = "https://chompbook.online";
+/** Our site (ADR-045): the app's page with its documents and the OpenRouter return page. No trailing slash. */
+export const SITE_URL = "https://garageclubgames.ru/chompbook";
+/** Privacy policy / terms of use on our site, in Russian for the Russian interface. */
+export const legalUrl = (page: "privacy" | "terms", lang: string): string => `${SITE_URL}/${lang === "ru" ? "ru/" : ""}${page}/`;
 
 
-/** The developer's report endpoint (chompbook.online/api/report, ADR-025/033); empty = reports are shared by hand. */
+/** The developer's report endpoint (ADR-025/033); empty = reports are shared by hand. Empty in all store builds since 2.2.0 (ADR-045). */
 export const REPORT_URL: string = import.meta.env.VITE_REPORT_URL ?? "";
 /** Recipient for reports shared by hand; empty = the default support address. */
 export const REPORT_EMAIL_OVERRIDE: string = import.meta.env.VITE_REPORT_EMAIL ?? "";
 
-/** RevenueCat public SDK key for Android (Chompbook Pro purchases, ADR-037); public by design. Empty = Pro can't be bought in this build. */
+/** RevenueCat public SDK key for Android (Chompbook Pro purchases, ADR-037); public by design. Empty = Pro can't be bought in this build and isn't shown (all builds since 2.2.0, ADR-045). */
 export const REVENUECAT_ANDROID_KEY: string = import.meta.env.VITE_REVENUECAT_ANDROID_KEY ?? "";
 /** Chompbook AI server (Pro, ADR-037), OpenAI-compatible. */
 export const PRO_API: string = (import.meta.env.VITE_PRO_API || "https://api.chompbook.online/v1").replace(/\/+$/, "");

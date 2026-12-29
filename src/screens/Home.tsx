@@ -18,6 +18,7 @@ import type { Profile } from "../core/types";
 import { db, updateProfile } from "../data/db";
 import { pickCurrent, type SkillsetSummary, useProfile, useSkillsetSummaries, useToday } from "../data/hooks";
 import { type Key, locale, type T, useT } from "../i18n";
+import { proPurchasable } from "../pro/purchases";
 import { useNav } from "../nav/store";
 
 export function modeOf(x: SkillsetSummary, ai: AiState | undefined): "course" | "ai" | "offline" {
@@ -51,7 +52,7 @@ function AiBanner({ state, pro }: { state: AiState; pro?: boolean }) {
   const proLapsed = pro && state === "credits";
   const text = proLapsed ? t("home.ai.proInactive") : state === "credits" ? t("home.ai.credits") : state === "auth" ? t("home.ai.auth") : t("home.ai.noKey");
   return (
-    <button className={`banner${state === "no-key" ? "" : " warn"}`} onClick={() => (proLapsed ? push({ name: "pro" }) : setTab("settings"))}>
+    <button className={`banner${state === "no-key" ? "" : " warn"}`} onClick={() => (proLapsed && proPurchasable() ? push({ name: "pro" }) : setTab("settings"))}>
       <span className="icon-dot">{state === "no-key" ? <KeyRound size={20} /> : <CloudOff size={20} />}</span>
       <span className="grow small">{text}</span>
       <Chevron />

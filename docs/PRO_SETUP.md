@@ -1,5 +1,7 @@
 # Chompbook Pro: настройка сервисов (ADR-037)
 
+> **С версии 2.2.0 (29.12.2026, ADR-045):** Pro не продается, своих серверов нет, жалобы и журнал ошибок уходят только письмом, которое отправляет сам пользователь. Политика – https://garageclubgames.ru/chompbook/privacy/ (EN), https://garageclubgames.ru/chompbook/ru/privacy/ (RU), удаление данных – https://garageclubgames.ru/chompbook/delete-data/, почта – support@garageclubgames.ru. Все, что ниже про chompbook.online, RevenueCat и сервер Chompbook AI, относится к старым версиям.
+
 Что где живёт:
 
 | Часть | Где | Секреты |

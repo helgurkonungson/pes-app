@@ -1,18 +1,10 @@
-// Cloudflare Worker for chompbook.online: the static files in ./public plus the report endpoint
-// POST /api/report (lesson reports + error journals → D1 + Telegram; ADR-033). 
-// Deploy: Cloudflare dashboard → Workers & Pages → Create → Import a repository → root directory "site".
-// Secret (dashboard → chompbook-site → Settings → Variables and Secrets): TG_BOT_TOKEN. The chat id is not secret.
+// Cloudflare Worker for chompbook.online: redirects to garageclubgames.ru/chompbook/ (ADR-045) and deletes
+// old reports from D1 once a day. The pages in ./public are no longer published.
+// Deploy: Cloudflare Workers Builds, branch "site", root directory "site".
 {
   "name": "chompbook-site",
   "main": "src/worker.ts",
   "compatibility_date": "2026-10-01",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
-  },
   "d1_databases": [
     {
       "binding": "DB",

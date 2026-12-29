@@ -18,11 +18,7 @@ import { useProfile } from "../data/hooks";
 import { type Key, locale, useLang, useT } from "../i18n";
 import { useNav } from "../nav/store";
 import { buy, fetchUsage, loadPlans, proPurchasable, restore, usePro } from "../pro/purchases";
-import { APP_ID, PLAY_URL, SITE_URL as SITE } from "../build";
-
-function legalUrl(page: "terms" | "privacy", lang: string): string {
-  return `${SITE}/${page}/${lang === "ru" ? "ru/" : ""}`;
-}
+import { APP_ID, legalUrl, PLAY_URL } from "../build";
 
 export function Pro() {
   const t = useT();

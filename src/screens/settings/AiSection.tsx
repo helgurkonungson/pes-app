@@ -18,7 +18,7 @@ import { updateProfile } from "../../data/db";
 import { locale, useT } from "../../i18n";
 import { useSettingsIntent } from "../../nav/intent";
 import { useNav } from "../../nav/store";
-import { usePro } from "../../pro/purchases";
+import { proPurchasable, usePro } from "../../pro/purchases";
 import { aiErrorDetail, aiErrorText, providerName } from "../aiText";
 
 type AiSheet = null | "key" | "model" | "folder" | "provider" | "server";
@@ -38,6 +38,8 @@ export function AiSection({ profile }: { profile: Profile }) {
   const [models, setModels] = useState<ModelInfo[] | null>(null);
   const proStatusActive = usePro((s) => s.status.active);
   const proActive = proStatusActive || !!profile.pro?.active;
+  // Pro isn't sold since 2.2.0 (ADR-045): its rows are only for builds that sell it or learners who have it
+  const showPro = proPurchasable() || proActive;
   const [checking, setChecking] = useState(false);
 
   const provider = activeProvider(profile);
@@ -111,7 +113,7 @@ export function AiSection({ profile }: { profile: Profile }) {
     }
   };
 
-  const openPro = () => useNav.getState().push({ name: "pro" });
+  const openPro = () => (showPro ? useNav.getState().push({ name: "pro" }) : setFreeSheet(""));
 
   const chooseProvider = async (id: ProviderId) => {
     await updateProfile({ provider: id, aiBlock: undefined });
@@ -161,9 +163,11 @@ export function AiSection({ profile }: { profile: Profile }) {
           ]}
         />
         <p className="faint small">{(profile.aiMode ?? "auto") === "auto" ? t("settings.aiAutoHint") : t("settings.aiOfflineHint")}</p>
-        <Group>
-          <MenuRow icon={<Crown size={20} />} label={t("settings.pro")} value={proActive ? t("settings.proActive") : t("settings.proOff")} onClick={openPro} />
-        </Group>
+        {showPro && (
+          <Group>
+            <MenuRow icon={<Crown size={20} />} label={t("settings.pro")} value={proActive ? t("settings.proActive") : t("settings.proOff")} onClick={openPro} />
+          </Group>
+        )}
         {!key && !meta.keyOptional && provider !== "chompbook" && <FreeAiCard onClick={() => setFreeSheet("")} />}
         <Group>
           <MenuRow icon={<Sparkles size={20} />} label={t("settings.provider")} value={providerName(provider, t)} onClick={() => (setProviderView("top"), setSheet("provider"))} />
@@ -276,7 +280,7 @@ export function AiSection({ profile }: { profile: Profile }) {
                   { id: "custom", name: providerName("custom", t), hint: t("settings.customVendor"), on: provider === "custom" },
                   { id: "other", name: t("provider.other"), hint: t("provider.otherHint"), on: provider !== "gemini" && provider !== "custom" && provider !== "chompbook" },
                 ] as const
-              ).map((o) => (
+              ).filter((o) => o.id !== "pro" || showPro).map((o) => (
                 <button
                   key={o.id}
                   role="radio"

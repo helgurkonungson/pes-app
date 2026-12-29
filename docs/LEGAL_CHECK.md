@@ -1,5 +1,7 @@
 # Юридические проверки перед публикацией — результаты
 
+> **С версии 2.2.0 (29.12.2026, ADR-045):** Pro не продается, своих серверов нет, жалобы и журнал ошибок уходят только письмом, которое отправляет сам пользователь. Политика – https://garageclubgames.ru/chompbook/privacy/ (EN), https://garageclubgames.ru/chompbook/ru/privacy/ (RU), удаление данных – https://garageclubgames.ru/chompbook/delete-data/, почта – support@garageclubgames.ru. Все, что ниже про chompbook.online, RevenueCat и сервер Chompbook AI, относится к старым версиям.
+
 Проверено 29.10.2026 по версиям 0.17.0 и 0.18.0 (отчёты на chompbook.online/api/report). Это предварительные проверки для разработчика, **не юридическое заключение**. Пункты с пометкой ⚠ стоит показать юристу.
 
 ## 1. Товарный знак «Chompbook» / «Грызи»

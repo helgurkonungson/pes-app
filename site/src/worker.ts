@@ -1,7 +1,7 @@
 /**
- * chompbook.online: static site (./public) + the report endpoint POST /api/report (ADR-033).
- * Lesson reports and error journals are stored in D1 (binding DB) and announced in Telegram
- * (secrets TG_BOT_TOKEN, TG_CHAT_ID). IP addresses are used for rate limiting only, never stored.
+ * chompbook.online is closed since 29.12.2026 (ADR-045): every page redirects to the app's page and
+ * documents on garageclubgames.ru. The report endpoint is off (`handleReport` stays for reference and
+ * tests); the daily cron keeps deleting stored reports older than 12 months.
  */
 import { allowedOrigin, lessonNotice, logsFile, logsNotice, parseBody } from "./report";
 
@@ -13,7 +13,6 @@ interface D1 {
   prepare(sql: string): D1Statement;
 }
 export interface Env {
-  ASSETS: { fetch(request: Request): Promise<Response> };
   DB?: D1;
   LIMIT?: { limit(o: { key: string }): Promise<{ success: boolean }> };
   TG_BOT_TOKEN?: string;
@@ -137,14 +136,27 @@ export async function purgeOld(db: D1 | undefined, now = new Date()): Promise<vo
   await db.prepare("DELETE FROM reports WHERE received_at < ?").bind(cutoff).run();
 }
 
+export const NEW_SITE = "https://garageclubgames.ru/chompbook";
+
+/** Where an old chompbook.online address lives now. */
+export function movedTo(url: URL): string {
+  const p = url.pathname.replace(/\/index\.html$/, "/");
+  // app versions before 2.2.0 have this return page built in: the one-time code must survive the redirect
+  if (p.startsWith("/oauth/openrouter")) return `${NEW_SITE}/oauth/openrouter/${url.search}`;
+  const ru = /^\/(ru|cis)\//.test(p) || /\/ru\/?$/.test(p) ? "ru/" : "";
+  if (/\/(privacy|consent)(\/|$)/.test(p)) return `${NEW_SITE}/${ru}privacy/`;
+  if (/\/(terms|offer)(\/|$)/.test(p)) return `${NEW_SITE}/${ru}terms/`;
+  if (/\/delete-data(\/|$)/.test(p)) return `${NEW_SITE}/${ru}delete-data/`;
+  return `${NEW_SITE}/`;
+}
+
 export default {
   async scheduled(_event: unknown, env: Env, ctx: Ctx): Promise<void> {
     ctx.waitUntil(purgeOld(env.DB));
   },
-  async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
+  async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === "/api/report") return handleReport(request, env, ctx);
-    if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "not_found" }, 404);
-    return env.ASSETS.fetch(request);
+    if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "gone" }, 410, allowedOrigin(request.headers.get("origin")));
+    return new Response(null, { status: 302, headers: { location: movedTo(url), "cache-control": "no-store", "referrer-policy": "no-referrer" } });
   },
 };
