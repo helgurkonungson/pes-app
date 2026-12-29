@@ -33,7 +33,7 @@ git checkout site && git merge --ff-only main && git push
 | Pro purchases | RevenueCat → Google Play Billing | RevenueCat → Samsung IAP (`GalaxyPurchasesPlugin`, done in `galaxy-store`) | RuStore Pay SDK; RevenueCat doesn't support RuStore, so the Pro server has to check RuStore purchases itself |
 | Rate the app | Play In-App Review | Galaxy Store page | RuStore Review SDK or the RuStore page |
 | Store links, "Manage subscription" | Play | Galaxy Store (`STORE_URL`) | RuStore |
-| Countries | all but Russia and Belarus | per Seller Portal | Russia, Belarus, CIS |
+| Countries | all, Russia and Belarus included (since 2.2.0) | per Seller Portal | hidden from the store since 2026-12-29 |
 | One-tap Gemini key (Google sign-in) | yes | yes (Samsung phones have Google services; the upload key's SHA-1 is registered, docs/GEMINI_SETUP.md) | hide: Gemini isn't offered in Russia and Belarus |
 | AI for Pro | Chompbook AI server | same | the server's models must be allowed for users in Russia/Belarus |
 | Legal pages | /privacy/, /terms/ | same (they name the Galaxy Store) | /cis/ set (152-FZ, offer) |
