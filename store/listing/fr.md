@@ -11,7 +11,7 @@ Chompbook : réviser avec l'IA
 ```
 Réponds avec tes mots, l'IA vérifie si tu as compris. Cours, PDF, examens, quiz
 ```
-**Полное описание (≤4000, 3996):**
+**Полное описание (≤4000, 3922):**
 ```
 Réponds avec tes propres mots, et l'IA vérifie si tu as vraiment compris. Chompbook transforme tes livres, PDF et notes de cours en courtes leçons quotidiennes.
 Chaque leçon se termine par une question ouverte. Tu reçois une note sur 10, ce qui est réussi, ce qu'il faut améliorer et comment, ainsi qu'une réponse modèle.
@@ -51,7 +51,6 @@ RÉVISER PLUS MALIN
 L'IA À TA FAÇON
 • Connecte une IA gratuite en quelques touches : identifie-toi avec Google pour créer une clé Gemini gratuite, ou inscris-toi gratuitement sur OpenRouter.
 • Ou utilise ta propre clé : Gemini, Claude, ChatGPT, Groq, Mistral, OpenRouter, Qwen, YandexGPT, NVIDIA — ou ton propre serveur comme Ollama ou LM Studio.
-• Ou essaie Chompbook Pro : l'IA sans clé à configurer, 7 jours gratuits.
 • Elle rédige des leçons à partir de tes supports et corrige tes réponses ouvertes comme un tuteur particulier.
 
 CINQ COURS GRATUITS

@@ -11,7 +11,7 @@ Chompbook: estudia con IA
 ```
 Responde con tus palabras y la IA revisa si lo entiendes. Libros, PDF y apuntes
 ```
-**Полное описание (≤4000, 3994):**
+**Полное описание (≤4000, 3913):**
 ```
 Responde con tus propias palabras y la IA revisa si de verdad lo entiendes. Chompbook convierte tus libros, PDF y apuntes en lecciones cortas para estudiar cada día.
 Cada lección termina con una pregunta abierta. Recibes una nota sobre 10, qué hiciste bien, qué mejorar y cómo, y una respuesta modelo.
@@ -51,7 +51,6 @@ ESTUDIA MEJOR
 LA IA A TU MANERA
 • Conecta una IA gratis en un par de toques: inicia sesión con Google para crear una clave gratuita de Gemini o regístrate gratis en OpenRouter.
 • O usa tu propia clave: Gemini, Claude, ChatGPT, Groq, Mistral, OpenRouter, Qwen, YandexGPT, NVIDIA, o tu propio servidor como Ollama o LM Studio.
-• O prueba Chompbook Pro: lecciones con IA sin configurar claves, 7 días gratis.
 • Con ella, Chompbook escribe lecciones a partir de tus materiales y corrige tus respuestas abiertas como un tutor personal.
 
 CINCO CURSOS GRATIS

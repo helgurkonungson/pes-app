@@ -11,7 +11,7 @@ Chompbook: AI Study Tutor
 ```
 Answer in your own words — AI checks if you got it. Study books, PDFs and notes
 ```
-**Полное описание (≤4000, 3703):**
+**Полное описание (≤4000, 3632):**
 ```
 Answer in your own words — and AI checks whether you really understood. Chompbook is an AI study tutor that turns your books, PDFs, EPUB and FB2 files and notes into short daily lessons.
 Every lesson ends with an open question. You get a score out of 10, what worked, what to improve and how, plus a model answer.
@@ -51,7 +51,6 @@ STUDY SMARTER
 AI YOUR WAY
 • Connect a free AI in a couple of taps: sign in with Google to create a free Gemini key, or sign in to OpenRouter for free.
 • Or use your own key: Gemini, Claude, ChatGPT, Groq, Mistral, OpenRouter, Qwen, YandexGPT, NVIDIA — or your own server such as Ollama or LM Studio.
-• Or try Chompbook Pro: AI lessons with no key to set up, 7 days free.
 • It writes lessons from your materials and checks your open answers the way a personal tutor would.
 
 FIVE FREE COURSES

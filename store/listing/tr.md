@@ -11,7 +11,7 @@ Chompbook: Yapay Zekâ Eğitmeni
 ```
 Kendi cümlelerinizle yanıtlayın, YZ kontrol etsin. Kitap ve PDF'ten dersler
 ```
-**Полное описание (≤4000, 3993):**
+**Полное описание (≤4000, 3905):**
 ```
 Kendi cümlelerinizle yanıtlayın — yapay zekâ gerçekten anlayıp anlamadığınızı kontrol etsin. Chompbook, kitaplarınızı, PDF'lerinizi ve notlarınızı kısa günlük derslere dönüştüren bir çalışma eğitmenidir.
 Her ders açık uçlu bir soruyla biter. 10 üzerinden puan, neyin iyi gittiği, neyi nasıl geliştireceğiniz ve örnek bir yanıt alırsınız.
@@ -51,7 +51,6 @@ DAHA AKILLI ÇALIŞIN
 YAPAY ZEKÂ SİZE GÖRE
 • Birkaç dokunuşla ücretsiz bir yapay zekâ bağlayın: Google ile giriş yapıp ücretsiz bir Gemini anahtarı oluşturun veya OpenRouter'a ücretsiz giriş yapın.
 • Ya da kendi anahtarınızı kullanın: Gemini, Claude, ChatGPT, Groq, Mistral, OpenRouter, Qwen, YandexGPT, NVIDIA — veya Ollama ya da LM Studio gibi kendi sunucunuz.
-• Ya da Chompbook Pro'yu deneyin: anahtar kurmadan yapay zekâ dersleri, 7 gün ücretsiz.
 • Materyallerinizden dersler yazar ve açık uçlu yanıtlarınızı kişisel bir eğitmen gibi kontrol eder.
 
 BEŞ ÜCRETSİZ KURS
